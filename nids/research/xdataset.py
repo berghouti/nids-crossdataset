@@ -53,6 +53,11 @@ EARLY_GROUPS = {
     "volume": ["fwd_pkts", "bwd_pkts"],
     "timing": ["iat_min_us", "iat_max_us", "duration_us"],
     "flags": ["syn_cnt", "ack_cnt", "rst_cnt", "fin_cnt", "psh_cnt"],
+    # termination signals (revision E18): FIN and RST counts, alone and with the packet counts
+    "fin": ["fin_cnt"],
+    "rst": ["rst_cnt"],
+    "termination": ["fin_cnt", "rst_cnt"],
+    "termination_volume": ["fin_cnt", "rst_cnt", "fwd_pkts", "bwd_pkts"],
 }
 FLOW_GROUP_PATTERNS = {
     "os_fingerprint": r"^win_init_",
@@ -62,6 +67,10 @@ FLOW_GROUP_PATTERNS = {
     "volume": r"pkts$|_cnt$|bulk|burst",
     "timing": r"iat|duration|idle",
     "direction": r"^dir_",
+    "fin": r"^fin_cnt$",
+    "rst": r"^rst_cnt$",
+    "termination": r"^(fin|rst)_cnt$|^saw_finrst$",
+    "termination_volume": r"^(fin|rst)_cnt$|^saw_finrst$|pkts$",
 }
 # IoT-23 files that are cuts of a main capture of the same scenario (duplicate traffic -> leakage). Matched on the
 # capture id; documented in docs/research/cross_dataset.md.
@@ -433,8 +442,8 @@ def evaluate(scores: npt.NDArray[Any], y: npt.NDArray[Any], thr: float, labels: 
     }
     out["f1"] = (2 * out["precision"] * out["recall"] / (out["precision"] + out["recall"])
                  if tp else 0.0)
-    for fam in FAMILIES:  # per-family detection rate at the source-chosen threshold
-        m = labels == fam
+    for fam in sorted(set(FAMILIES) | {str(x) for x in np.unique(labels)} - {"benign"}):
+        m = labels == fam  # per-label detection rate at the chosen threshold (every attack label, revision [17])
         if m.sum() >= 20:
             out[f"recall_{fam}"] = float(pred[m].mean())
     for lab in np.unique(labels):  # mean attack score per test label: shows inversions (benign scored above attacks)
@@ -659,10 +668,24 @@ def run(inputs: Sequence[Path], out: Path, table: str, models: Sequence[str] = (
 
 def compare(inputs: Sequence[Path], out: Path, table: str, models: Sequence[str], seeds: Sequence[int],
             groups: Sequence[str] = ("os_fingerprint", "port", "flags", "size"), target_fpr: float = 0.01,
-            max_train: int = 400_000, max_test: int = 300_000, log: Any = print) -> pd.DataFrame:
+            max_train: int = 400_000, max_test: int = 300_000, shared_families: bool = False,
+            test_inputs: Sequence[Path] = (), lodo: bool = True, log: Any = print) -> pd.DataFrame:
     """Model-family comparison: E1 matrix, E2 leave-one-dataset-out and the E6 ablation of `groups`, each run WITH
     THE MODEL ITSELF (``run`` ablates with LightGBM only). Rows are appended per (model, seed) to results.csv, so an
-    interrupted run resumes where it stopped."""
+    interrupted run resumes where it stopped.
+
+    Revision options:
+
+    * ``shared_families`` (E15): additionally, for every ordered pair (A, B) train on A's benign flows plus only
+      those attack flows whose label also occurs in B, and test on B's benign flows plus only those attack labels
+      (labels shared by both datasets). Separates network shift from attack-composition shift. Rows
+      ``E15_family`` with ``families`` = the shared labels; pairs without a shared label are skipped.
+    * ``test_inputs`` (E14): test tables of ANOTHER population of the same datasets (e.g. train on the fixed
+      population, test on the naturally eligible one). All test rows then come from the test split of these tables
+      (E1 and E6 rows as usual, ``test_population`` = "alt"). A cross-dataset model never sees B's flows, so B's
+      whole alt test split is used; for the in-domain row (A to A) the alt test flows that also occur anywhere in
+      A's training-population table (same capture and start time) are removed, so no flow is both trained on and
+      tested; if nothing of both classes is left, the in-domain row is skipped."""
     out.mkdir(parents=True, exist_ok=True)
     data = {}
     for p in inputs:
@@ -674,6 +697,30 @@ def compare(inputs: Sequence[Path], out: Path, table: str, models: Sequence[str]
     groups = [g for g in groups if fg.get(g)]
     train = {n: _cap(d[d["split"] == "train"], max_train, SEED) for n, d in data.items()}
     test = {n: _cap(d[d["split"] == "test"], max_test, SEED) for n, d in data.items()}
+    in_domain_test: dict[str, pd.DataFrame] = {}
+    if test_inputs:
+        alt = {}
+        for p in test_inputs:
+            df = pd.read_parquet(p)
+            alt[str(df["dataset"].iloc[0])] = df
+        if sorted(alt) != names:
+            raise SystemExit(f"test_inputs datasets {sorted(alt)} != inputs {names}")
+        missing = set(feats) - set.intersection(*[set(d.columns) for d in alt.values()])
+        if missing:
+            raise SystemExit(f"test_inputs lack features {sorted(missing)}")
+        test = {}
+        for n, d in alt.items():
+            te = d[d["split"] == "test"]
+            test[n] = _cap(te, max_test, SEED)
+            if test[n]["attack"].nunique() < 2:
+                raise SystemExit(f"{n}: alt test set does not hold both classes")
+            seen = pd.MultiIndex.from_frame(data[n][["capture_file", "first_ts_us"]])  # ALL rows of the train table
+            keep = ~pd.MultiIndex.from_frame(te[["capture_file", "first_ts_us"]]).isin(seen)
+            clean = _cap(te[keep], max_test, SEED)
+            if not clean.empty and clean["attack"].nunique() == 2:
+                in_domain_test[n] = clean
+            log(f"{n}: alt test {len(te)} rows; in-domain: {int((~keep).sum())} removed (also in the training "
+                f"population table){'' if n in in_domain_test else ', in-domain row skipped'}")
     path = out / "results.csv"
     done = (set(map(tuple, pd.read_csv(path)[["model", "seed"]].drop_duplicates().to_numpy().tolist()))
             if path.exists() else set())
@@ -686,16 +733,37 @@ def compare(inputs: Sequence[Path], out: Path, table: str, models: Sequence[str]
             for a in names:
                 for fset, cols in [("all", feats)] + [(f"-{g}", [f for f in feats if f not in set(fg[g])])
                                                      for g in groups]:
-                    _, res = fit_and_score(train[a], test, cols, kind, seed, target_fpr)
+                    tests = test
+                    if test_inputs:  # in-domain only on flows disjoint from the training-population table
+                        tests = {b: t for b, t in test.items() if b != a}
+                        if a in in_domain_test:
+                            tests[a] = in_domain_test[a]
+                    _, res = fit_and_score(train[a], tests, cols, kind, seed, target_fpr)
                     exp = "E1_matrix" if fset == "all" else "E6_ablation"
                     rows += [{"experiment": exp, "train": a, "test": b, "model": kind, "seed": seed,
                               "features": fset, **r} for b, r in res.items()]
-            for b in names:
+            for b in names if lodo else []:
                 src = pd.concat([train[x] for x in names if x != b], ignore_index=True)
                 _, res = fit_and_score(src, {b: test[b]}, feats, kind, seed, target_fpr)
                 rows += [{"experiment": "E2_lodo", "train": "+".join(x for x in names if x != b), "test": b,
                           "model": kind, "seed": seed, "features": "all", **res[b]}]
+            if shared_families:
+                for a in names:
+                    for b in names:
+                        if a == b:
+                            continue
+                        shared = sorted(set(train[a].loc[train[a]["attack"], "label"])
+                                         & set(test[b].loc[test[b]["attack"], "label"]))
+                        if not shared:
+                            continue
+                        tr = train[a][~train[a]["attack"] | train[a]["label"].isin(shared)]
+                        te = test[b][~test[b]["attack"] | test[b]["label"].isin(shared)]
+                        _, res = fit_and_score(tr, {b: te}, feats, kind, seed, target_fpr)
+                        rows.append({"experiment": "E15_family", "train": a, "test": b, "model": kind, "seed": seed,
+                                     "features": "all", "families": "+".join(shared), **res[b]})
             new = pd.DataFrame(rows)
+            if test_inputs:
+                new["test_population"] = "alt"
             new.to_csv(path, mode="a", header=not path.exists(), index=False)
             cross = new[(new.experiment == "E1_matrix") & (new.train != new.test)]
             log(f"{table} {kind} seed {seed}: cross ROC-AUC "
@@ -836,6 +904,14 @@ def calibrate(inputs: Sequence[Path], out: Path, table: str, models: Sequence[st
     return pd.read_csv(path)
 
 
+def chrono_split(df: pd.DataFrame, train_frac: float = 0.70, gap_frac: float = 0.05) -> pd.Series:
+    """Strictly chronological split per capture ACROSS labels (revision E11): unlike ``assign_splits`` (per capture
+    and label), every training flow of a capture precedes every test flow of that capture, whatever its label."""
+    rank = df.groupby("capture_file")["first_ts_us"].rank(method="first", pct=True)
+    return pd.Series(np.where(rank <= train_frac, "train", np.where(rank > train_frac + gap_frac, "test", "gap")),
+                     index=df.index)
+
+
 def _assert_disjoint(*frames: pd.DataFrame) -> None:
     """Row sets drawn from one prepared table (index = row id) must not share a row. Train and test frames keep the
     prepared table's index, so this also guards against a calibration/augmentation sample touching the test split."""
@@ -862,7 +938,7 @@ def _robust_z_score(X: npt.NDArray[Any], med: npt.NDArray[Any], mad: npt.NDArray
 def scores(inputs: Sequence[Path], out: Path, table: str, models: Sequence[str] = ("lgbm",),
            seeds: Sequence[int] = (SEED,), n_aug: int = 10_000, n_cal: int = 8_000, target_fpr: float = 0.01,
            max_train: int = 400_000, max_test: int = 300_000, baselines: bool = True,
-           log: Any = print) -> dict[str, Any]:
+           groups: Sequence[str] = (), chrono: bool = False, log: Any = print) -> dict[str, Any]:
     """Save per-flow TEST scores so that operating-point, ensemble, family and bootstrap analyses run offline.
 
     For every target B and seed: B's training-period benign flows are shuffled exactly as in ``calibrate`` and split
@@ -881,7 +957,15 @@ def scores(inputs: Sequence[Path], out: Path, table: str, models: Sequence[str] 
     Thresholds go to ``thresholds.json``: ``src`` (1% FPR on the source validation sample), ``cal`` (1% FPR on the
     calibration flows) for every column. One ``scores_{B}.parquet`` per target with capture_file, first_ts_us, label
     and attack, so that ROC-AUC at any FPR, partial AUC, family-restricted AUC, seed ensembles and capture-level
-    bootstrap can be computed without retraining. Resumable per (target, seed)."""
+    bootstrap can be computed without retraining. Resumable per (target, seed).
+
+    Revision options:
+
+    * ``groups`` (E13): also ``{model}|{A}|{seed}|src-{g}``, the source model trained without feature group g, for
+      paired (capture-level bootstrap) comparisons of ablations on identical test flows.
+    * ``chrono`` (E11): the TARGET is re-split strictly chronologically per capture across all labels (earliest 70%
+      of each capture's flows -> adaptation pool, next 5% dropped, last 25% -> test), so every augmentation and
+      calibration flow precedes every test flow of its capture. Sources keep their usual training split."""
     out.mkdir(parents=True, exist_ok=True)
     data = {}
     for p in inputs:
@@ -891,25 +975,40 @@ def scores(inputs: Sequence[Path], out: Path, table: str, models: Sequence[str] 
     feats = sorted(set.intersection(*[set(c for c in d.columns if c not in ID_COLS) for d in data.values()]))
     train = {n: _cap(d[d["split"] == "train"], max_train, SEED) for n, d in data.items()}
     test = {n: _cap(d[d["split"] == "test"], max_test, SEED) for n, d in data.items()}
+    tgt_train, tgt_test = train, test
+    if chrono:
+        tgt_train, tgt_test = {}, {}
+        for n, d in data.items():
+            cs = chrono_split(d)
+            tgt_train[n] = _cap(d[cs == "train"], max_train, SEED)
+            tgt_test[n] = _cap(d[cs == "test"], max_test, SEED)
+    fg = feature_groups(feats, table)
+    groups = [g for g in groups if fg.get(g)]
     thr_path = out / "thresholds.json"
     thr: dict[str, dict[str, float]] = json.loads(thr_path.read_text()) if thr_path.exists() else {}
     budget: dict[str, Any] = {}
     for b in names:
         path = out / f"scores_{b}.parquet"
         frame = (pd.read_parquet(path) if path.exists() else
-                 test[b][["capture_file", "first_ts_us", "label", "attack"]].reset_index(drop=True))
-        Xte = _xy(test[b], feats)[0]
+                 tgt_test[b][["capture_file", "first_ts_us", "label", "attack"]].reset_index(drop=True))
+        Xte = _xy(tgt_test[b], feats)[0]
         for seed in seeds:
             if any(c.split("|")[2] == str(seed) for c in frame.columns if c.count("|") == 3):
                 continue
             t0 = time.time()
             rng = np.random.default_rng([seed, names.index(b)])
-            pool_b = train[b][~train[b]["attack"]]
+            pool_b = tgt_train[b][~tgt_train[b]["attack"]]
             pool_b = pool_b.iloc[rng.permutation(len(pool_b))]
             if len(pool_b) < n_aug + n_cal:
                 raise SystemExit(f"{b}: {len(pool_b)} training-period benign flows < n_aug + n_cal = {n_aug + n_cal}")
             aug, cal = pool_b.iloc[:n_aug], pool_b.iloc[n_aug:n_aug + n_cal]
-            _assert_disjoint(aug, cal, test[b])
+            _assert_disjoint(aug, cal, tgt_test[b])
+            if chrono:  # every adaptation flow precedes every test flow of its capture
+                last = pd.concat([aug, cal]).groupby("capture_file")["first_ts_us"].max()
+                first = tgt_test[b].groupby("capture_file")["first_ts_us"].min()
+                common = last.index.intersection(first.index)
+                if (last[common] > first[common]).any():
+                    raise AssertionError(f"{b}: adaptation flow after a test flow of the same capture")
             budget[b] = {"train_benign_available": len(pool_b), "n_aug": len(aug), "n_cal": len(cal)}
             Xcal = _xy(cal, feats)[0]
             cols: dict[str, npt.NDArray[np.float32]] = {}
@@ -924,9 +1023,14 @@ def scores(inputs: Sequence[Path], out: Path, table: str, models: Sequence[str] 
                 for a in names:
                     if a == b:
                         continue
-                    m, res = fit_and_score(train[a], {b: test[b]}, feats, kind, seed, target_fpr)
+                    m, res = fit_and_score(train[a], {b: tgt_test[b]}, feats, kind, seed, target_fpr)
                     put(f"{kind}|{a}|{seed}|src", m.predict_proba(Xte)[:, 1], m.predict_proba(Xcal)[:, 1],
                         res[b]["threshold"])
+                    for g in groups:
+                        cols_g = [f for f in feats if f not in set(fg[g])]
+                        mg, resg = fit_and_score(train[a], {b: tgt_test[b]}, cols_g, kind, seed, target_fpr)
+                        put(f"{kind}|{a}|{seed}|src-{g}", mg.predict_proba(_xy(tgt_test[b], cols_g)[0])[:, 1],
+                            mg.predict_proba(_xy(cal, cols_g)[0])[:, 1], resg[b]["threshold"])
                     m2, _ = fit_and_score(pd.concat([train[a], aug], ignore_index=True), {}, feats, kind, seed,
                                           target_fpr)
                     put(f"{kind}|{a}|{seed}|aug", m2.predict_proba(Xte)[:, 1], m2.predict_proba(Xcal)[:, 1])
@@ -1353,6 +1457,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     m.add_argument("--groups", nargs="*", default=["os_fingerprint", "port", "flags", "size"])
     m.add_argument("--max-train", type=int, default=400_000)
     m.add_argument("--max-test", type=int, default=300_000)
+    m.add_argument("--shared-families", action="store_true",
+                   help="E15: also train/test each pair on the attack labels both datasets share")
+    m.add_argument("--test-inputs", type=Path, nargs="*", default=[],
+                   help="E14: test on these tables (another population); flows also in a training table are removed")
+    m.add_argument("--no-lodo", action="store_true", help="skip E2 (leave-one-dataset-out)")
     k = sub.add_parser("calibrate", help="E8: target-side threshold recalibration and benign augmentation")
     k.add_argument("--inputs", type=Path, nargs="+", required=True)
     k.add_argument("--out", type=Path, required=True)
@@ -1377,6 +1486,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     sc.add_argument("--n-aug", type=int, default=10_000)
     sc.add_argument("--n-cal", type=int, default=8_000)
     sc.add_argument("--no-baselines", action="store_true")
+    sc.add_argument("--groups", nargs="*", default=[], help="E13: also save source models without these groups")
+    sc.add_argument("--chrono", action="store_true",
+                    help="E11: re-split each target strictly chronologically per capture across labels")
     sm = sub.add_parser("manifest", help="split / leakage manifest of prepared tables")
     sm.add_argument("--inputs", type=Path, nargs="+", required=True)
     sm.add_argument("--out", type=Path, required=True)
@@ -1388,13 +1500,15 @@ def main(argv: Sequence[str] | None = None) -> int:
                   max_train=a.max_train, max_test=a.max_test, in_domain=a.in_domain,
                   aug_contamination=a.aug_contamination, aug_weight_total=a.aug_weight_total)
     elif a.cmd == "scores":
-        scores(a.inputs, a.out, a.table, a.models, a.seeds, a.n_aug, a.n_cal, baselines=not a.no_baselines)
+        scores(a.inputs, a.out, a.table, a.models, a.seeds, a.n_aug, a.n_cal, baselines=not a.no_baselines,
+               groups=a.groups, chrono=a.chrono)
     elif a.cmd == "manifest":
         split_manifest(a.inputs, a.out)
     elif a.cmd == "interact":
         interact(a.inputs_dir, a.out, a.source, a.target, a.tables, a.seeds, a.n_shap, a.n_interact, a.model)
     elif a.cmd == "compare":
-        compare(a.inputs, a.out, a.table, a.models, a.seeds, a.groups, max_train=a.max_train, max_test=a.max_test)
+        compare(a.inputs, a.out, a.table, a.models, a.seeds, a.groups, max_train=a.max_train, max_test=a.max_test,
+                shared_families=a.shared_families, test_inputs=a.test_inputs, lodo=not a.no_lodo)
     elif a.cmd == "eligibility":
         eligibility(a.features, a.dataset, [t for t in a.tables.split(",") if t], a.out, a.population_cache)
     elif a.cmd == "popcheck":

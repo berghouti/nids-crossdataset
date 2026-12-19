@@ -149,6 +149,23 @@ checks += [("tab:budget lgbm W5 100", "100 & {v}", r3(r3b, "early_w5", "lgbm", "
                                                                   10000, "recall", 0.01), "{:.2f}")]
 
 fail = 0
+# E12 matched-FPR recall (revision 2): cells where augmentation beats both baselines (Holm < 0.05)
+e12 = pd.read_csv(R / "r1a_scores" / "e12_matched_fpr.csv")
+assert len(e12) == 144
+e12["tgt"] = e12["dir"].str[-1]
+win = (e12[e12.tgt != "I"].assign(w=lambda d: (d.delta > 0) & (d.p_holm < 0.05))
+       .groupby(["fpr", "table", "dir"]).w.all().groupby("fpr").sum())
+assert win[0.001] == win[0.01]
+checks += [("E12 enterprise wins 0.5%", "in all {v} direction cells", win[0.005], "{:.0f}"),
+           ("E12 enterprise wins 0.1%/1%", "and in {v} of 16 at", win[0.001], "{:.0f}")]
+# Table coverage (revision 2): same families in coverage, conditional and end-to-end recall
+cov = pd.read_csv(ROOT / "revision" / "coverage_adjusted_recall.csv").set_index(["target", "table", "operating_point"])
+c5 = cov.loc[("I", "early_w5", "augment_benign")]
+assert abs(c5.coverage_estimable * c5.cond_recall_weighted - c5.end_to_end_recall_estimable) < 1e-9
+checks += [("tab:coverage IoT W5 conditional", "recognises ${v}\\%$", 100 * c5.cond_recall_weighted, "{:.0f}"),
+           ("tab:coverage CSE W10 end-to-end", "$96\\%$ & $0.35$ & ${v}$",
+            cov.loc[("S", "early_w10", "augment_benign")].end_to_end_recall_estimable, "{:.2f}")]
+
 for cid, pattern, val, fmt in checks:
     s = fmt.format(val).replace(",", "{,}")
     needle = pattern.format(v=s)

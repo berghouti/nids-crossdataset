@@ -168,5 +168,12 @@ def test_label_variants_separate_removals_from_additions(tmp_path: Path) -> None
     assert a.loc[4, "label"] == "botnet_c2"  # unknown under the schedule -> added
     counts = json.loads((add / "_done" / "cap1.json").read_text())["label_counts"]["flows"]
     assert counts["infiltration"] == 1 and counts["bruteforce"] == 2 and counts["botnet_c2"] == 1
+    both = tmp_path / "both"
+    cns.label_variant(sched, corr, both, "both", tables=["flows"], log=lambda s: None)
+    bo = pq.read_table(both / "flows" / "cap1.parquet").to_pandas().set_index("flow_uid")
+    for u in bo.index:  # exactly the union of the two variants' changes
+        exp = d.loc[u, "label"] if d.loc[u, "label"] != s.set_index("flow_uid").loc[u, "label"] else a.loc[u, "label"]
+        assert bo.loc[u, "label"] == exp
+    assert bo.loc[2, "label"] == "unknown" and bo.loc[5, "label"] == "infiltration" and bo.loc[4, "label"] == "botnet_c2"
     with pytest.raises(SystemExit):
         cns.label_variant(sched, corr, corr, "add_new")

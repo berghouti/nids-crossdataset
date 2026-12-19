@@ -210,3 +210,119 @@ gpu_log.close(); shutil.copy("/kaggle/working/gpu.log", f"{OUT}/gpu.log")
 print(open("/kaggle/working/gpu.log").read()[-3000:])
 save(); print(f"done in {hours():.2f} h")
 ```
+
+## R6: second review (E11, E13, E14, E15/E18, E17, coverage families)
+
+Needs the code of this revision: update the attached code dataset first (`git pull` on the PC, then re-upload the
+code folder, or attach the public repository `berghouti/nids-crossdataset`). Cell 0 is unchanged. Four notebooks,
+independent of each other; R6d needs the PC step below first. All are CPU.
+
+| Notebook | `DATA` / extra input | Answers | Time (CPU) | Output zip |
+|---|---|---|---|---|
+| R6a paired bootstrap | `xfixed5` | E13: capture-level CIs for ablation effects (size, os_fingerprint, timing) and for W5 vs flows / W5 vs W10 | 6-9 h | `r6a_paired.zip` |
+| R6b chronological split + populations | `xfixed5` + `xnatural` | E11: strictly chronological target split; E14: train on one population, test on the other | 6-9 h | `r6b_chrono_pop.zip` |
+| R6c shared families + termination | `xfixed5` (then again with `xnatural`, `RUN = "r6c_natural"`) | E15: shared attack families only; E18: ablation of FIN/RST features; coverage families | 5-8 h | `r6c_families.zip` |
+| R6d label variants E and F | `xfixed5` + `xlabelvar2` (PC) | E17: union of removals and additions; sensitivity of the CSE ambiguous flows (40 B extreme) | 3-5 h | `r6d_labelvar.zip` |
+
+### R6a (`DATA = "xfixed5"`, `RUN = "r6a_paired"`)
+
+Saves per-flow test scores of the source model and of the same model without each group (same seed), then runs
+the paired capture-level bootstrap on Kaggle, so only the small CSVs need to come back (the score files are also
+zipped; drop them with `KEEP_SCORES = False` if the zip is too large).
+
+```python
+KEEP_SCORES = True
+for t in ["early_w5", "flows", "early_w10"]:
+    if hours() > BUDGET_H - 1.5: print(f"time budget reached - skipping {t}"); continue
+    sh(["nids.research.xdataset", "scores", "--inputs", *ins(t), "--out", f"{OUT}/lgbm/{t}", "--table", t,
+        "--models", "lgbm", "--seeds", *SEEDS5, "--no-baselines", "--groups", "size", "os_fingerprint", "timing"],
+       f"E13 scores {t}")
+    save()
+SA = pathlib.Path("docs/research/revision/scores_analysis.py")   # part of the code dataset (repository root)
+assert SA.exists(), "the attached code dataset lacks docs/research/revision/scores_analysis.py"
+subprocess.run([sys.executable, str(SA), f"{OUT}/lgbm"], check=True)
+if not KEEP_SCORES:
+    for f in pathlib.Path(OUT).rglob("scores_*.parquet"): f.unlink()
+save(); print(f"done in {hours():.2f} h")
+```
+
+### R6b (`DATA = "xfixed5"`, `RUN = "r6b_chrono_pop"`; also attach `xnatural`)
+
+E11 re-splits every target per capture strictly by start time across labels (earliest 70% adaptation pool, last
+25% test), so the target benign flows used for calibration and augmentation always precede the test flows. E14
+trains on one population and tests on the test split of the other (in-domain rows only on flows disjoint from the
+training table).
+
+```python
+NAT = next((d for d in pathlib.Path("/kaggle/input").rglob("xnatural") if d.is_dir()), None)
+assert NAT, "attach the dataset 'xnatural'"
+def nat(t): return [str(next(NAT.rglob(f"{ds}_{t}.parquet"))) for ds in DS]
+for t in ["early_w5", "flows"]:
+    if hours() > BUDGET_H - 1.5: break
+    sh(["nids.research.xdataset", "scores", "--inputs", *ins(t), "--out", f"{OUT}/chrono/{t}", "--table", t,
+        "--models", "lgbm", "--seeds", *SEEDS5, "--chrono"], f"E11 chrono {t}")
+    save()
+for t in ["early_w5", "flows", "early_w10", "early_w1"]:
+    if hours() > BUDGET_H - 0.8: break
+    sh(["nids.research.xdataset", "compare", "--inputs", *ins(t), "--test-inputs", *nat(t), "--out",
+        f"{OUT}/pop/fixed_to_natural/{t}", "--table", t, "--models", "lgbm", "--seeds", *SEEDS5, "--groups",
+        "--no-lodo"], f"E14 fixed->natural {t}")
+    sh(["nids.research.xdataset", "compare", "--inputs", *nat(t), "--test-inputs", *ins(t), "--out",
+        f"{OUT}/pop/natural_to_fixed/{t}", "--table", t, "--models", "lgbm", "--seeds", *SEEDS5, "--groups",
+        "--no-lodo"], f"E14 natural->fixed {t}")
+    save()
+subprocess.run([sys.executable, "docs/research/revision/scores_analysis.py", f"{OUT}/chrono"])
+save(); print(f"done in {hours():.2f} h")
+```
+
+### R6c (`DATA = "xfixed5"`, `RUN = "r6c_families"`; then `DATA = "xnatural"`, `RUN = "r6c_natural"`)
+
+E15 adds rows `E15_family` (train and test on benign plus the attack labels both datasets share); E18 ablates the
+termination features (FIN count, RST count, both, and both with packet counts). On `xnatural` the same cell also
+re-runs augmentation with per-family recall for every family (IoT-23 other malware, CSE infiltration), which the
+coverage table needs.
+
+```python
+for t in ["early_w5", "early_w10", "flows", "early_w1"]:
+    if hours() > BUDGET_H - 1.0: break
+    sh(["nids.research.xdataset", "compare", "--inputs", *ins(t), "--out", f"{OUT}/compare/{t}", "--table", t,
+        "--models", "lgbm", "--seeds", *SEEDS5, "--shared-families", "--no-lodo", "--groups",
+        "fin", "rst", "termination", "termination_volume"], f"E15/E18 {t}")
+    save()
+if DATA == "xnatural":
+    for t in ["early_w5", "early_w10", "flows", "early_w1"]:
+        if hours() > BUDGET_H - 0.8: break
+        sh(["nids.research.xdataset", "calibrate", "--inputs", *ins(t), "--out", f"{OUT}/calibrate/{t}", "--table",
+            t, "--models", "lgbm", "--seeds", *SEEDS5, "--n-cal", "1000", "--contamination", "--n-aug", "10000"],
+           f"coverage families {t}")
+        save()
+save(); print(f"done in {hours():.2f} h")
+```
+
+### R6d: label variants E (both) and F (40 B extreme)
+
+**On the PC first** (PowerShell, about 1.5 h; the same two CSE folders as R4):
+
+```powershell
+cd D:\nids-crossdataset
+git pull
+python -m nids.datasets.cse2018_cns2022 --variant both --schedule D:\cse2018\features\cse_cic_ids2018 `
+  --features D:\cse2018\features_cns2022\cse_cic_ids2018 --out D:\cse_var_both\cse_cic_ids2018
+python -m nids.datasets.cse2018_cns2022 --features D:\cse2018\features\cse_cic_ids2018 `
+  --out D:\cse_var_hdr40\cse_cic_ids2018 --tcp-hdr-max 40
+foreach ($v in "both","hdr40") {
+  foreach ($t in "early_w1","early_w5","early_w10","flows") {
+    python -m nids.research.xdataset prepare --features "D:\cse_var_$v" --dataset cse_cic_ids2018 --table $t `
+      --population early_w1,early_w5,early_w10,flows --out "D:\xlabelvar2\$v\cse_cic_ids2018_$t.parquet"
+  }
+}
+```
+
+`--features` of the second command is the ORIGINAL extraction (schedule labels), exactly as for the CNS2022 run;
+only `--tcp-hdr-max` differs. Upload `D:\xlabelvar2` as the Kaggle dataset `xlabelvar2`. Then
+(`DATA = "xfixed5"`, `RUN = "r6d_labelvar"`) use the R4 cell with two changes: `LV` looks for `xlabelvar2`, and the
+loop runs over `["both", "hdr40"]`.
+
+Policies: E = `both` (exactly the removals of B plus the additions of C, so E against D shows whether the
+CNS2022 effect is the sum of its two parts); F = CNS2022 with the 299,278 ambiguous attempted flows labelled as
+attacks (the 40 B extreme), against D.

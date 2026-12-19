@@ -436,7 +436,7 @@ def relabel(features: Path, out: Path, tables: Sequence[str] = DEFAULT_TABLES, t
 
 
 
-LABEL_VARIANTS = ("drop_attempted", "add_new")
+LABEL_VARIANTS = ("drop_attempted", "add_new", "both")
 
 
 def label_variant(schedule: Path, corrected: Path, out: Path, variant: str,
@@ -449,6 +449,9 @@ def label_variant(schedule: Path, corrected: Path, out: Path, variant: str,
     * ``add_new``: schedule labels, but flows that the schedule does NOT call attacks (benign or unknown/unlabelled)
       and the correction calls attacks get the corrected label (only additions: internal infiltration scans and the
       reverse botnet direction, which the schedule left unknown, plus a few benign flows).
+    * ``both``: exactly the union of the two changes above (revision E17), and nothing else: unlike the full
+      correction it keeps the schedule label of flows that change between benign and unknown (e.g. the 8,064
+      unknown -> benign flows), so A - B - C + both isolates the interaction of removals and additions.
 
     Flows that are not an attack under either policy (e.g. unknown -> benign) keep the schedule label in both
     variants, and attack -> other-attack relabels (none in CNS2022) as well.
@@ -480,6 +483,9 @@ def label_variant(schedule: Path, corrected: Path, out: Path, variant: str,
             nonatk = ("benign", "unknown")
             if variant == "drop_attempted":
                 lab = [c0 if (s0 not in nonatk and c0 in nonatk) else s0 for s0, c0 in zip(sch, corr, strict=True)]
+            elif variant == "both":
+                lab = [c0 if ((s0 not in nonatk) != (c0 not in nonatk)) else s0
+                       for s0, c0 in zip(sch, corr, strict=True)]
             else:
                 lab = [c0 if (s0 in nonatk and c0 not in nonatk) else s0 for s0, c0 in zip(sch, corr, strict=True)]
             for s0, l0 in zip(sch, lab, strict=True):

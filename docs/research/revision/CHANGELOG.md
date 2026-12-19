@@ -1,3 +1,24 @@
+# Changelog (revision 2, second review)
+
+## Code
+- `nids/research/xdataset.py`: `compare --shared-families` (E15), `--test-inputs` (E14; in-domain rows only on flows
+  disjoint from the training table), `--no-lodo`; feature groups `fin`, `rst`, `termination`, `termination_volume`
+  (E18); `scores --groups` (ablated source models, E13) and `--chrono` with `chrono_split` (E11); `evaluate`
+  records recall for every attack label with at least 20 flows.
+- `nids/datasets/cse2018_cns2022.py`: label variant `both` (union of `drop_attempted` and `add_new`).
+- `docs/research/revision/scores_analysis.py`: capture grouping by day, `WeightedAUC`, paired capture-level bootstrap
+  for variant contrasts and representation contrasts.
+- Tests: 3 new in `test_xdataset.py`, 1 new in `test_cse2018_cns2022.py`.
+
+## Analysis
+- `results/r1a_scores/e12_matched_fpr.py` (+ `.txt`, `.csv`): matched-FPR recall, 144 paired tests, Holm.
+- `analyses.py` [17]: coverage, conditional and end-to-end recall on the same families.
+
+## Manuscript
+- Abstract, Secs. 3.4, 4.1, 5, 6, 7, 8, Threats, Discussion, Conclusion corrected (see REVIEWER_RESPONSE, revision 2).
+- New: matched-FPR paragraph, Definitions paragraph, Table config, Fig. pipeline, Data and code availability with
+  supplementary files S1–S6, two verified references (Apruzzese 2023, Ganin 2016); Table coverage rebuilt.
+
 # Changelog (revision 1)
 
 ## Code

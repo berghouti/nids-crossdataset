@@ -165,8 +165,9 @@ burden.to_csv(Path(__file__).parent / "alert_burden_w5.csv", index=False)
 # ---------------------------------------------------------------------------------------------- [17]
 print("\n" + "=" * 100 + "\n[17] Coverage-adjusted recall on the natural population (large model, 5 seeds). "
       "End-to-end recall of family f = eligible share of f's connections x conditional recall on eligible f flows; "
-      "summed over families weighted by connection counts. Families without a per-family recall column (IoT-23 "
-      "malware_other, exploit; CSE infiltration) are reported as not estimable.")
+      "summed over families weighted by connection counts. Coverage, weighted conditional recall and end-to-end recall "
+      "use the same (estimable) families; families without a per-family recall column (IoT-23 malware_other, "
+      "exploit; CSE infiltration) are reported as not estimable.")
 elig = {"cic_ids2017": "cic_ids2017", "cse_cic_ids2018": "cse_cic_ids2018_cns2022", "iot_23": "iot_23"}
 FAM = ["dos", "ddos", "bruteforce", "portscan", "botnet_c2", "web_attack"]
 out = []
@@ -177,7 +178,7 @@ for tgt, f in elig.items():
         col = "all_flows" if t == "flows" else f"eligible_{t}"
         for cfg in ["benign", "augment_benign"]:
             q = nat[(nat.model == "lgbm") & (nat.test == tgt) & (nat.table == t) & (nat.method == cfg)]
-            tot, det, cov_fams = 0.0, 0.0, 0.0
+            tot, det, cov_fams, elig_fams = 0.0, 0.0, 0.0, 0.0
             unest = []
             for fam, r in e.iterrows():
                 if r.all_flows < 300:
@@ -189,11 +190,15 @@ for tgt, f in elig.items():
                     unest.append(f"{fam}({r.all_flows / 1e6:.2f}M)")
                     continue
                 cov_fams += r.all_flows
+                elig_fams += r[col]
                 det += r[col] * rec
+            # identical family set in all three columns: end_to_end = coverage x weighted conditional recall
             out.append({"target": S[tgt], "table": t, "operating_point": cfg,
-                        "attack_coverage": (e[col].sum() / e.all_flows.sum()),
+                        "coverage_estimable": elig_fams / cov_fams if cov_fams else np.nan,
+                        "cond_recall_weighted": det / elig_fams if elig_fams else np.nan,
                         "end_to_end_recall_estimable": det / cov_fams if cov_fams else np.nan,
-                        "conditional_recall_all_attacks": q.recall.mean(), "fpr": q.fpr.mean(),
+                        "attack_coverage_all_families": (e[col].sum() / e.all_flows.sum()),
+                        "conditional_recall_sampled_mix": q.recall.mean(), "fpr": q.fpr.mean(),
                         "estimable_share_of_attacks": cov_fams / tot, "not_estimable": " ".join(unest)})
 cov = pd.DataFrame(out)
 print(cov.round(4).to_string(index=False))

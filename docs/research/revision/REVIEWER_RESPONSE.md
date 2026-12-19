@@ -84,7 +84,7 @@ augmentation needs a cleaner capture than recalibration. New Table budget; Discu
 
 **16. Alert burden.** Added (Fig. burden): at 0.1% hypothetical prevalence, 28–500 false alerts per detected attack.
 
-**17. Coverage.** Added Table coverage: e.g. IoT-23 at W=5, 81% conditional recall but about 1% end-to-end recall.
+**17. Coverage.** Added Table coverage: e.g. IoT-23 at W=5, 77% conditional recall (same families as coverage; revision 2) but about 1% end-to-end recall.
 
 **18. Pooled training.** Wording corrected; pooled training beats the mean of single sources in 18/24 cases (+0.042),
 the oracle best source in 9/24. *Sec. Pooled training.*
@@ -100,3 +100,78 @@ claims full kernel equivalence for timing features.
 **References.** Pinto et al. and Cantone et al. verified; Verkerken et al. added. *Guida et al. (2026)* verified by the
 authors against the citation published in the cited authors' GitHub repository (same authors, title and venue, TPS
 2026); the bibliography entry was already identical.
+
+
+# Response to the second review (revision 2)
+
+Each point was checked against the code, the archived results and the TeX. Status: FIXED (text or analysis from
+archived results), DONE (new analysis of archived results), R6 (code ready and tested; needs the Kaggle run in
+`KAGGLE_REVISION_NOTEBOOKS.md`, section R6; nothing is reported before it returns), DECLINED (reason given).
+
+## Major issues
+
+- **Matched-FPR comparison of augmentation and target-benign detectors.** Valid: the earlier comparison used each
+  detector's own calibrated threshold, whose achieved FPRs differ. DONE (E12): recall at 0.1%, 0.5% and 1% FPR on
+  the test benign flows for all four representations, 10 seeds, 144 paired tests with Holm correction
+  (`results/r1a_scores/e12_matched_fpr.py`, `.txt`, `.csv`; paper S4). Augmentation is above both baselines in
+  16/16 enterprise-target cells at 0.5% FPR and in 15/16 at 0.1% and 1%; on IoT-23 in at most 1 of 8. The reversed
+  FPR argument in Sec. calibration is replaced by this paragraph; abstract and conclusion now quote matched-FPR recall
+  (16–53% vs 0–10%).
+- **Coverage table mixed denominators.** Valid: coverage used all families, conditional recall only those with a
+  per-family estimate. FIXED: coverage, conditional and end-to-end recall now use the same estimable families
+  (`analyses.py` [17], `coverage_adjusted_recall.csv`); the sampled-mix recall is kept as a separate column. IoT-23
+  W=5 conditional recall is 77% (was 81%). The missing families (IoT-23 other malware, CSE infiltration) need per-family
+  recall: R6c (natural population, `evaluate` now records recall for every label with at least 20 flows).
+- **Bootstrap CIs only for single detectors, not for contrasts.** Valid. R6a (E13): paired capture-level bootstrap
+  of ablation effects (size, os_fingerprint, timing) and of representation contrasts (W5 vs flows, W5 vs W10);
+  captures are grouped by day (CSE per-host files) so dependent files are resampled together.
+  `scores_analysis.py` implements it (scores sorted once, weighted ROC-AUC in O(n) per draw; verified against scikit-learn).
+- **Temporal overlap of the target adaptation pool and the test set.** Partly valid: the split is temporal per
+  (capture, label), so benign adaptation flows can be later than attack test flows. Threats (iii) now restricts the
+  claim. R6b (E11): `scores --chrono` re-splits each target strictly by time per capture across labels and asserts
+  that adaptation flows precede test flows.
+- **Population dependence is shown, not tested.** Valid. R6b (E14): train on the fixed population, test on the
+  natural one, and the reverse (`compare --test-inputs`; in-domain rows only on flows disjoint from the training
+  table).
+- **Attack-composition shift confounds network shift.** Valid. R6c (E15): `compare --shared-families` trains and
+  tests each pair on benign plus the attack labels both datasets share.
+- **Termination-based evasion is asserted, not measured.** Partly valid; the abstract and conclusion now call it a
+  potential evasion path. R6c (E18): ablation of FIN, RST, both, and both with packet counts. An adversarial replay
+  (E25) needs the kernel code and is outside the public repository: DECLINED for this revision.
+- **Label policies may not add up.** Valid. R6d (E17): variant `both` (exactly the union of removals and additions;
+  unit-tested) and the 40 B extreme for the ambiguous CSE flows (variant F). PC step documented.
+- **Reproducibility: internal paths in the text.** FIXED: in-text paths replaced by supplementary files S1–S6, with a
+  Data and code availability section pointing to the public repository `berghouti/nids-crossdataset`.
+- **Missing formal definitions, model configurations and an overview figure.** FIXED: Definitions paragraph
+  (cross-dataset mean, ablation effect, natural and fixed populations, coverage-adjusted recall), Table config with
+  every hyperparameter, Fig. pipeline (TikZ).
+- **Literature.** FIXED with verified references only: Apruzzese et al., SoK EuroS&P 2023 (DOI checked); Ganin et
+  al., DANN, JMLR 17(59) 2016 (stated as not evaluated because it needs a neural model outside the kernel budget).
+
+## Errors fixable without retraining (all FIXED)
+
+Abstract: seed counts per experiment; kernel equivalence restricted to non-timing early features; label effects
+called non-additive; 252 words. Sec. 3.4: seed sentence. Sec. 4.1: kernel vs large model "within 0.021 in the early
+windows, 0.038 below on full flows" (was "within 0.02"). Sec. 5: size-shortcut directions (C→I, more weakly S→I and
+I→S; useful signal I→C and C→S). Sec. 6: "six further model configurations"; MLP/logreg size sentence;
+"similar at W=1 and W=10". Sec. 7: four budgets clarified. Sec. 8: IoT family ranking (port scan largest, other
+malware second). Table 14 caption: twelve tests including W1 timing. Threats (ii), (iii); statistical validity (the
+extra-trees exception removed); Discussion (capped weights, TCP-feature recommendation restricted to the direction
+that drives it, timing). Appendix tables no longer float into the references (`\FloatBarrier`).
+
+## Proposed experiments E11–E25
+
+| Exp. | Decision | Reason / where |
+|---|---|---|
+| E11 chronological split | R6b | tests the temporal-overlap threat |
+| E12 matched FPR | DONE | archived scores suffice (S4) |
+| E13 paired bootstrap | R6a | needs ablated-model scores |
+| E14 cross-population test | R6b | |
+| E15 shared families | R6c | |
+| E16 capture-disjoint in-domain | DECLINED | cross-dataset tests are already disjoint in network and capture; in-domain numbers are not a main claim |
+| E17 label union / 40 B extreme | R6d | PC step + Kaggle |
+| E18 termination ablation | R6c | |
+| E19, E20 | DECLINED (future work) | outside the scope of the stated research questions |
+| E21 per-family transfer | DONE descriptively | `analysis_families.csv` of R1a/R1b |
+| E22–E24 | DECLINED (future work / limitation) | need a fourth network or live traffic (planned: UNSW-NB15 as a fourth test network, January 2027) |
+| E25 adversarial termination replay | DECLINED | needs the kernel program, not part of the public research code |

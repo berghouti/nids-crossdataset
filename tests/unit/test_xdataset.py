@@ -296,3 +296,36 @@ def test_split_manifest_reports_temporal_order(tmp_path: Path) -> None:
     m = xd.split_manifest(_two_prepared(tmp_path), tmp_path / "man", log=lambda s: None)
     assert m.within_label_temporal_order_ok.all()
     assert (tmp_path / "man" / "split_manifest.csv").exists()
+
+
+def test_compare_shared_families_and_alt_population(tmp_path: Path) -> None:
+    ins = _two_prepared(tmp_path)
+    d = xd.compare(ins, tmp_path / "fam", "early_w5", ["kernel"], [1], groups=["termination"], shared_families=True,
+                   log=lambda s: None)
+    fam = d[d.experiment == "E15_family"]
+    assert len(fam) == 2 and fam.families.notna().all()
+    assert set(d[d.experiment == "E6_ablation"].features) == {"-termination"}
+    # alt population: here the same tables, so every in-domain test flow is also in a training table and the
+    # in-domain rows are skipped; the cross-dataset rows use the whole alt test split
+    alt = xd.compare(ins, tmp_path / "alt", "early_w5", ["kernel"], [2], groups=[], test_inputs=ins, lodo=False,
+                     log=lambda s: None)
+    e1 = alt[alt.experiment == "E1_matrix"]
+    assert len(e1) == 2 and (e1.train != e1.test).all() and (alt.test_population == "alt").all()
+    assert "E2_lodo" not in set(alt.experiment)
+
+
+def test_chrono_split_orders_captures_across_labels() -> None:
+    df = pd.DataFrame({"capture_file": ["a"] * 10 + ["b"] * 10, "first_ts_us": list(range(10)) * 2,
+                       "label": ["benign", "dos"] * 10})
+    s = xd.chrono_split(df)
+    for _, g in df.assign(split=s).groupby("capture_file"):
+        assert g[g.split == "train"].first_ts_us.max() < g[g.split == "test"].first_ts_us.min()
+
+
+def test_scores_groups_and_chrono(tmp_path: Path) -> None:
+    ins = _two_prepared(tmp_path)
+    out = tmp_path / "sc"
+    xd.scores(ins, out, "early_w5", ["kernel"], [1], n_aug=20, n_cal=15, groups=["size"], chrono=True,
+              log=lambda s: None)
+    f = pd.read_parquet(sorted(out.glob("scores_*.parquet"))[0])
+    assert {c.split("|")[3] for c in f.columns if c.count("|") == 3} == {"src", "src-size", "aug", "tb"}
