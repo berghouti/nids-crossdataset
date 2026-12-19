@@ -1,0 +1,111 @@
+
+### early_w10: n columns 120
+
+[13]/[14] mean over directions and seeds (baselines: over targets and seeds)
+               roc_auc  pauc_1pct  recall@0.001  recall@0.005  recall@0.01  recall@0.02  rec_srcthr  fpr_srcthr  rec_calthr  fpr_calthr
+model variant                                                                                                                          
+lgbm  aug       0.8969     0.5959        0.1171        0.1846       0.3298       0.5098         NaN         NaN      0.3863      0.0122
+      src       0.7461     0.5401        0.0432        0.0814       0.1525       0.3027      0.3993      0.1571      0.2219      0.0133
+
+per direction (mean over seeds)
+                             roc_auc  pauc_1pct  recall@0.001  recall@0.01  rec_calthr  fpr_calthr
+target source model variant                                                                       
+C      I      lgbm  aug       0.7941     0.6218        0.1491       0.3134      0.3311      0.0137
+                    src       0.6173     0.5098        0.0131       0.0349      0.0398      0.0131
+       S      lgbm  aug       0.8540     0.5113        0.0113       0.0525      0.1575      0.0182
+                    src       0.8137     0.5366        0.0162       0.1798      0.2521      0.0172
+I      C      lgbm  aug       0.9419     0.5187        0.0126       0.1219      0.1043      0.0090
+                    src       0.7233     0.5243        0.0016       0.1534      0.2070      0.0121
+       S      lgbm  aug       0.9541     0.5280        0.0003       0.3554      0.6275      0.0143
+                    src       0.9110     0.5077        0.0009       0.1615      0.4429      0.0149
+S      C      lgbm  aug       0.8961     0.7352        0.3216       0.6426      0.6338      0.0089
+                    src       0.8546     0.5903        0.0965       0.2199      0.2185      0.0099
+       I      lgbm  aug       0.9411     0.6602        0.2075       0.4934      0.4637      0.0089
+                    src       0.5569     0.5719        0.1309       0.1657      0.1711      0.0128
+
+max achieved FPR at the calibration threshold over (direction, seed): model  variant
+lgbm   aug        0.0193
+       src        0.0208
+
+[A] family-restricted ROC-AUC (family vs all benign), mean over seeds
+                                    n                                                        auc                                             
+family                      botnet_c2 bruteforce     ddos      dos portscan web_attack botnet_c2 bruteforce   ddos    dos portscan web_attack
+model variant source target                                                                                                                  
+lgbm  aug     C      I         1372.0        NaN  37541.0      NaN   9204.0        NaN     0.846        NaN  0.973    NaN    0.890        NaN
+                     S        35732.0    23550.0  37706.0  10404.0      NaN       72.0     0.995      1.000  0.686  0.955      NaN      0.792
+              I      C          185.0     1738.0  15747.0   6287.0  37550.0        NaN     0.915      1.000  0.662  0.725    0.851        NaN
+                     S        35732.0    23550.0  37706.0  10404.0      NaN       72.0     0.990      1.000  0.831  0.998      NaN      0.767
+              S      C          185.0     1738.0  15747.0   6287.0  37550.0        NaN     0.976      0.964  0.714  0.653    0.941        NaN
+                     I         1372.0        NaN  37541.0      NaN   9204.0        NaN     0.927        NaN  0.986    NaN    0.916        NaN
+      src     C      I         1372.0        NaN  37541.0      NaN   9204.0        NaN     0.233        NaN  0.856    NaN    0.297        NaN
+                     S        35732.0    23550.0  37706.0  10404.0      NaN       72.0     0.958      0.991  0.628  0.842      NaN      0.593
+              I      C          185.0     1738.0  15747.0   6287.0  37550.0        NaN     0.917      0.996  0.385  0.657    0.689        NaN
+                     S        35732.0    23550.0  37706.0  10404.0      NaN       72.0     0.901      0.994  0.103  0.325      NaN      0.500
+              S      C          185.0     1738.0  15747.0   6287.0  37550.0        NaN     0.713      0.786  0.790  0.785    0.831        NaN
+                     I         1372.0        NaN  37541.0      NaN   9204.0        NaN     0.782        NaN  0.976    NaN    0.799        NaN
+
+[C] seed ensembles (mean of score columns; subsets in run order, no selection on test)
+target source model variant  members  n_subsets  auc_mean  auc_min  auc_max
+     C      S  lgbm     src        1         10    0.8137   0.7820   0.8324
+     C      S  lgbm     src        3          3    0.7922   0.7801   0.8059
+     C      S  lgbm     src        5          2    0.7873   0.7769   0.7978
+     C      S  lgbm     src       10          1    0.7884   0.7884   0.7884
+     C      S  lgbm     aug        1         10    0.8540   0.8146   0.8927
+     C      S  lgbm     aug        3          3    0.8702   0.8647   0.8780
+     C      S  lgbm     aug        5          2    0.8695   0.8601   0.8789
+     C      S  lgbm     aug       10          1    0.8704   0.8704   0.8704
+     C      I  lgbm     src        1         10    0.6173   0.5103   0.6861
+     C      I  lgbm     src        3          3    0.6259   0.6175   0.6328
+     C      I  lgbm     src        5          2    0.6277   0.6232   0.6321
+     C      I  lgbm     src       10          1    0.6263   0.6263   0.6263
+     C      I  lgbm     aug        1         10    0.7941   0.7504   0.8270
+     C      I  lgbm     aug        3          3    0.7978   0.7909   0.8049
+     C      I  lgbm     aug        5          2    0.8009   0.7962   0.8057
+     C      I  lgbm     aug       10          1    0.8009   0.8009   0.8009
+     S      C  lgbm     src        1         10    0.8546   0.8227   0.8747
+     S      C  lgbm     src        3          3    0.8546   0.8388   0.8635
+     S      C  lgbm     src        5          2    0.8524   0.8431   0.8618
+     S      C  lgbm     src       10          1    0.8557   0.8557   0.8557
+     S      C  lgbm     aug        1         10    0.8961   0.8513   0.9135
+     S      C  lgbm     aug        3          3    0.8986   0.8784   0.9127
+     S      C  lgbm     aug        5          2    0.9055   0.8994   0.9116
+     S      C  lgbm     aug       10          1    0.9059   0.9059   0.9059
+     S      I  lgbm     src        1         10    0.5569   0.5408   0.5973
+     S      I  lgbm     src        3          3    0.5536   0.5505   0.5565
+     S      I  lgbm     src        5          2    0.5526   0.5505   0.5547
+     S      I  lgbm     src       10          1    0.5508   0.5508   0.5508
+     S      I  lgbm     aug        1         10    0.9411   0.9306   0.9573
+     S      I  lgbm     aug        3          3    0.9466   0.9401   0.9515
+     S      I  lgbm     aug        5          2    0.9469   0.9410   0.9528
+     S      I  lgbm     aug       10          1    0.9470   0.9470   0.9470
+     I      C  lgbm     src        1         10    0.7233   0.5662   0.8225
+     I      C  lgbm     src        3          3    0.7360   0.6509   0.7964
+     I      C  lgbm     src        5          2    0.7547   0.7413   0.7680
+     I      C  lgbm     src       10          1    0.7643   0.7643   0.7643
+     I      C  lgbm     aug        1         10    0.9419   0.9217   0.9583
+     I      C  lgbm     aug        3          3    0.9482   0.9441   0.9505
+     I      C  lgbm     aug        5          2    0.9504   0.9488   0.9520
+     I      C  lgbm     aug       10          1    0.9515   0.9515   0.9515
+     I      S  lgbm     src        1         10    0.9110   0.8902   0.9307
+     I      S  lgbm     src        3          3    0.9201   0.9198   0.9207
+     I      S  lgbm     src        5          2    0.9212   0.9191   0.9232
+     I      S  lgbm     src       10          1    0.9203   0.9203   0.9203
+     I      S  lgbm     aug        1         10    0.9541   0.9487   0.9617
+     I      S  lgbm     aug        3          3    0.9571   0.9561   0.9588
+     I      S  lgbm     aug        5          2    0.9580   0.9567   0.9593
+     I      S  lgbm     aug       10          1    0.9585   0.9585   0.9585
+
+[11] capture-level bootstrap of ROC-AUC (first seed; percentile 95%)
+target source model variant                        column    auc  boot_lo  boot_hi  capture_groups
+     C      S  lgbm     src lgbm|cse_cic_ids2018|1337|src 0.8276   0.7578   0.9104               5
+     C      S  lgbm     aug lgbm|cse_cic_ids2018|1337|aug 0.8906   0.6960   0.9753               5
+     C      I  lgbm     src          lgbm|iot_23|1337|src 0.6861   0.6196   0.9930               5
+     C      I  lgbm     aug          lgbm|iot_23|1337|aug 0.7746   0.7077   0.9959               5
+     S      C  lgbm     src     lgbm|cic_ids2017|1337|src 0.8550   0.7458   0.9772            4450
+     S      C  lgbm     aug     lgbm|cic_ids2017|1337|aug 0.9135   0.8343   0.9954            4450
+     S      I  lgbm     src          lgbm|iot_23|1337|src 0.5605   0.3320   0.8655            4450
+     S      I  lgbm     aug          lgbm|iot_23|1337|aug 0.9364   0.8804   0.9939            4450
+     I      C  lgbm     src     lgbm|cic_ids2017|1337|src 0.5662   0.2138   0.9277              19
+     I      C  lgbm     aug     lgbm|cic_ids2017|1337|aug 0.9446   0.7388   0.9809              19
+     I      S  lgbm     src lgbm|cse_cic_ids2018|1337|src 0.9259   0.6441   0.9751              19
+     I      S  lgbm     aug lgbm|cse_cic_ids2018|1337|aug 0.9487   0.7542   0.9781              19

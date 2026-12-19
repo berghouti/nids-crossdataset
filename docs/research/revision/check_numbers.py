@@ -1,0 +1,159 @@
+"""Automated consistency check: recompute manuscript numbers from the archived full-precision CSVs and check that the
+rounded value appears in main.tex where it is claimed. Run from the repo root:
+    .venv/bin/python docs/research/revision/check_numbers.py
+Exit code 1 if any check fails. Each check = (id, text that must contain the number, recomputed value, format)."""
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).parent.parent
+R = ROOT / "results"
+TEX = (ROOT / "paper" / "main.tex").read_text()
+FLAT = re.sub(r"\s+", " ", TEX)
+TABLES = ["early_w1", "early_w5", "early_w10", "flows"]
+S = {"cic_ids2017": "C", "cse_cic_ids2018": "S", "iot_23": "I"}
+fx = pd.concat([pd.read_csv(R / "fixed5_cns2022" / f"{t}.csv").assign(table=t) for t in TABLES], ignore_index=True)
+fx["pair"] = fx.train.map(S).fillna("+") + ">" + fx.test.map(S)
+e1 = fx[(fx.experiment == "E1_matrix") & (fx.features == "all")]
+checks: list[tuple[str, str, float, str]] = []
+
+
+def cross(t: str, m: str) -> float:
+    q = e1[(e1.table == t) & (e1.model == m) & (e1.train != e1.test)]
+    return q.groupby("seed").roc_auc.mean().mean()
+
+
+for t in TABLES:
+    for m in ("lgbm", "kernel"):
+        checks.append((f"tab:overview cross {t} {m}", "{v}\\pm", cross(t, m), "{:.3f}"))
+base = e1[(e1.model == "lgbm") & (e1.train != e1.test)].set_index(["table", "pair", "seed"]).roc_auc
+abl = fx[(fx.experiment == "E6_ablation") & (fx.train != fx.test)]
+
+
+def eff(t: str, g: str, pair: str | None = None) -> float:
+    q = abl[(abl.table == t) & (abl.features == f"-{g}")].set_index(["table", "pair", "seed"]).roc_auc
+    d = (q - base).dropna().reset_index()
+    if pair:
+        d = d[d.pair == pair]
+    return d.groupby("seed")[0 if 0 in d else "roc_auc"].mean().mean()
+
+
+checks += [("ablation size flows mean", "+{v}", eff("flows", "size"), "{:.3f}"),
+           ("ablation size flows C>I", "+{v}", eff("flows", "size", "C>I"), "{:.3f}"),
+           ("ablation size flows I>C", "{v}", eff("flows", "size", "I>C"), "{:.3f}"),
+           ("ablation os W5 mean", "{v}", eff("early_w5", "os_fingerprint"), "{:.3f}"),
+           ("ablation os W5 S>I", "{v}", eff("early_w5", "os_fingerprint", "S>I"), "{:.3f}"),
+           ("ablation timing W10", "{v}", eff("early_w10", "timing"), "{:.3f}")]
+other5 = np.mean([eff("flows", "size", p) for p in ["C>S", "S>C", "S>I", "I>C", "I>S"]])
+checks.append(("size flows mean of other five", "+{v}", other5, "{:.3f}"))
+# E8
+e8 = pd.concat([pd.read_csv(R / "e8_calibrate" / f"{t}_calibrate.csv").assign(table=t) for t in TABLES])
+k = e8.groupby(["table", "model", "seed", "train", "test", "method"]).cumcount()
+sizes = {"benign": [100, 1000, 10000], "contaminated": [10000, 10000], "augment_source": [1000, 10000],
+         "augment_benign": [1000, 10000], "source": [0]}
+e8["n_req"] = [sizes[m][i] for m, i in zip(e8.method, k, strict=True)]
+w5 = e8[(e8.model == "lgbm") & (e8.table == "early_w5")]
+checks += [("E8 W5 source AUC", "{v}", w5[w5.method == "source"].roc_auc.mean(), "{:.3f}"),
+           ("E8 W5 augment 10k AUC", "{v}", w5[(w5.method == "augment_benign") & (w5.n_req == 10000)].roc_auc.mean(),
+            "{:.3f}"),
+           ("E8 W5 recal1000 FPR %", "{v}\\%", 100 * w5[(w5.method == "benign") & (w5.n_req == 1000)].fpr.mean(),
+            "{:.2f}"),
+           ("E8 W5 augment FPR %", "{v}\\%", 100 * w5[(w5.method == "augment_benign") & (w5.n_req == 10000)]
+            .fpr.mean(), "{:.2f}"),
+           ("IoT calibration flows used", "{v}", e8[(e8.test == "iot_23") & (e8.method == "augment_benign")
+                                                   & (e8.n_req == 10000)].n_cal_used.min(), "{:,.0f}")]
+# pooled vs mean of sources
+e2 = fx[fx.experiment == "E2_lodo"]
+wins, deltas = 0, []
+for (t, m, tgt), q in e2.groupby(["table", "model", "test"]):
+    single = e1[(e1.table == t) & (e1.model == m) & (e1.test == tgt) & (e1.train != tgt)].pivot_table(
+        index="seed", columns="train", values="roc_auc").mean(axis=1)
+    d = (q.set_index("seed").roc_auc - single).mean()
+    deltas.append(d)
+    wins += d > 0
+checks += [("pooled > mean of sources count", "{v} of 24", wins, "{:.0f}"),
+           ("pooled vs mean delta", "+{v}", float(np.mean(deltas)), "{:.3f}")]
+# natural
+nat = pd.concat([pd.read_csv(R / "natural" / f"{t}_calibrate.csv").assign(table=t) for t in TABLES])
+for t in ("early_w5", "early_w10", "flows"):
+    q = nat[(nat.table == t) & (nat.model == "lgbm") & (nat.method == "source")]
+    checks.append((f"natural cross {t}", "{v}", q.groupby("seed").roc_auc.mean().mean(), "{:.3f}"))
+
+# R4 label variants (five seeds, large model)
+for v, t, txt in (("drop_attempted", "early_w5", "0.689"), ("add_new", "early_w5", "0.784"), ("add_new", "flows", "0.658")):
+    d = pd.read_csv(R / "r4_labelvar" / f"{v}_{t}.csv")
+    q = d[(d.experiment == "E1_matrix") & (d.features == "all") & (d.train != d.test) & (d.model == "lgbm")]
+    assert q.seed.nunique() == 5
+    checks.append((f"tab:labelvar {v} {t} cross", "& {v} &", q.groupby("seed").roc_auc.mean().mean(), "{:.3f}"))
+
+# ten-seed model families (models_cns2022) and R1a per-flow scores
+mf = {m: pd.read_csv(R / "models_cns2022" / m / "early_w5.csv") for m in ("rf", "logreg")}
+for m in mf:
+    q = mf[m][(mf[m].experiment == "E1_matrix") & (mf[m].features == "all") & (mf[m].train != mf[m].test)]
+    checks.append((f"tab:models {m} W5 cross", "${v}\\pm", q.groupby("seed").roc_auc.mean().mean(), "{:.3f}"))
+for m, t in (("et_kernel", "early_w5"), ("et_kernel", "flows"), ("ftt", "early_w1")):  # completed to 10 seeds in R5
+    d = pd.read_csv(R / "models_cns2022" / m / f"{t}.csv")
+    q = d[(d.experiment == "E1_matrix") & (d.features == "all") & (d.train != d.test)]
+    assert q.seed.nunique() == 10
+    checks.append((f"tab:models {m} {t} cross", "${v}\\pm", q.groupby("seed").roc_auc.mean().mean(), "{:.3f}"))
+r1 = pd.concat([pd.read_csv(R / "r1a_scores" / m / t / "analysis_rows.csv").assign(table=t)
+                for m in ("kernel", "lgbm") for t in ("early_w5", "flows")])
+
+
+def r1v(t: str, tgt: str, model: str, variant: str, col: str) -> float:
+    q = r1[(r1.table == t) & (r1.target == tgt) & (r1.model == model) & (r1.variant == variant)]
+    return q.groupby("source")[col].mean().mean()
+
+
+checks += [("tab:baselines IF CIC W5 AUC", "{v} & 0.00", r1v("early_w5", "C", "iforest", "tb", "roc_auc"), "{:.3f}"),
+           ("tab:baselines aug CSE W5 AUC", "\\textbf{{{v}}} & \\textbf{{0.52}}",
+            r1v("early_w5", "S", "lgbm", "aug", "roc_auc"), "{:.3f}"),
+           ("tab:baselines robustz IoT W5 rec", "\\textbf{{{v}}} (1.1", r1v("early_w5", "I", "robustz", "tb",
+                                                                           "rec_calthr"), "{:.2f}"),
+           ("tab:baselines aug IoT flows rec", "\\textbf{{{v}}} (1.1", r1v("flows", "I", "lgbm", "aug", "rec_calthr"),
+            "{:.2f}"),
+           ("pAUC source W5", "${v}$ at $W{{=}}5$", r1[(r1.table == "early_w5") & (r1.model == "lgbm") &
+                                                      (r1.variant == "src")].pauc_1pct.mean(), "{:.2f}")]
+
+# R2 / E10 natural-population ablations
+r2 = pd.read_csv(R / "r2_natural_ablation" / "r2_effects.csv").set_index(["table", "removed"])
+checks += [("tab:natabl W5 os natural", "${v}$ (0/10)$^{{*}}$", r2.loc[("early_w5", "os_fingerprint"), "nat_delta"],
+            "{:+.3f}"),
+           ("tab:natabl flows size natural", "${v}$ (9/10) \\\\", r2.loc[("flows", "size"), "nat_delta"], "{:+.3f}"),
+           ("tab:natabl W1 size natural", "${v}$ (10/10)$^{{*}}$", r2.loc[("early_w1", "size"), "nat_delta"], "{:+.3f}"),
+           ("tab:natabl W10 timing fixed", "${v}$ (0/10) & $-0.090", r2.loc[("early_w10", "timing"), "fix_delta"],
+            "{:+.3f}")]
+
+# R3 augmentation budget / contamination / weight
+r3b = pd.concat([pd.read_csv(R / "r3_augment" / "budget" / m / t / "calibrate.csv").assign(table=t)
+                 for m in ("kernel", "lgbm") for t in ("early_w5", "flows")])
+r3c = pd.concat([pd.read_csv(R / "r3_augment" / "contam" / m / t / "calibrate.csv").assign(table=t)
+                 for m in ("kernel", "lgbm") for t in ("early_w5", "flows")])
+
+
+def r3(d: pd.DataFrame, t: str, m: str, meth: str, n: int, col: str, c: float | None = None) -> float:
+    q = d[(d.table == t) & (d.model == m) & (d.method == meth) & (d.n_adapt == n)]
+    return (q if c is None else q[q.contamination == c])[col].mean()
+
+
+checks += [("tab:budget lgbm W5 100", "100 & {v}", r3(r3b, "early_w5", "lgbm", "augment_benign", 100, "roc_auc"),
+            "{:.3f}"),
+           ("tab:budget kernel W5 10k", "& {v} & 0.702", r3(r3b, "early_w5", "kernel", "augment_benign", 10000,
+                                                         "roc_auc"), "{:.3f}"),
+           ("tab:budget kernel flow weighted", "\\textbf{{{v}}}", r3(r3c, "flows", "kernel", "augment_weighted",
+                                                                    10000, "roc_auc"), "{:.3f}"),
+           ("R3 recall 1% contamination", "${v}$ with $1\\%$", r3(r3c, "early_w5", "lgbm", "augment_contaminated",
+                                                                  10000, "recall", 0.01), "{:.2f}")]
+
+fail = 0
+for cid, pattern, val, fmt in checks:
+    s = fmt.format(val).replace(",", "{,}")
+    needle = pattern.format(v=s)
+    ok = needle in FLAT or needle.replace("{,}", ",") in FLAT
+    fail += not ok
+    print(f"{'PASS' if ok else 'FAIL'}  {cid:38s} expected '{needle}'")
+print(f"\n{len(checks) - fail}/{len(checks)} checks pass")
+sys.exit(1 if fail else 0)

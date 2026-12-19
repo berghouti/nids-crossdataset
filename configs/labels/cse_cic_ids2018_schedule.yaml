@@ -1,0 +1,71 @@
+# CSE-CIC-IDS2018 attack schedule.
+# SOURCE: official dataset page (https://www.unb.ca/cic/datasets/ids-2018.html), table "Attacker / Victim / Attack
+# Name / Date / Attack Start Time / Attack Finish Time", transcribed from the copy provided by the project owner on
+# 2026-11-24. Do not edit values without a source.
+#
+# * Times are the testbed's LOCAL clock (timezone not stated on the page). Captures are UTC: the offset is MEASURED
+#   from the data by nids/datasets/cse2018_labels.py (calibrate_offset) and recorded in the label report.
+# * Hosts appear on the page as "private (Valid IP: public)" or "public- private"; both forms are listed because
+#   captures may show either side of the AWS NAT.
+# * `label` uses the label strings of the official CSE-CIC-IDS2018 CSV files (mapped by configs/labels/taxonomy.yaml);
+#   `name_on_site` is the page's wording.
+# * The page lists the Thursday-01-03-2018 14:00-15:37 infiltration row twice; it is kept once here.
+# * Not on the schedule: "Heartleech" (listed among tools only, no date/time/hosts) -> not labelled.
+version: 1
+dataset: cse_cic_ids2018
+
+hosts:
+  ddos_bots: &ddos_bots [18.218.115.60, 18.219.9.1, 18.219.32.43, 18.218.55.126, 52.14.136.135, 18.219.5.43,
+                         18.216.200.189, 18.218.229.235, 18.218.11.51, 18.216.24.42]
+  web_server_1: &victim25 [18.217.21.148, 172.31.69.25]
+  web_server_2: &victim28 [18.218.83.150, 172.31.69.28]
+  bot_victims: &bot_victims [18.217.218.111, 172.31.69.23, 18.222.10.237, 172.31.69.17, 18.222.86.193, 172.31.69.14,
+                             18.222.62.221, 172.31.69.12, 13.59.9.106, 172.31.69.10, 18.222.102.2, 172.31.69.8,
+                             18.219.212.0, 172.31.69.6, 18.216.105.13, 172.31.69.26, 18.219.163.126, 172.31.69.29,
+                             18.216.164.12, 172.31.69.30]
+
+attacks:
+  - {date: 2018-02-14, start: "10:32", end: "12:09", label: FTP-BruteForce, name_on_site: FTP-BruteForce,
+     attackers: [172.31.70.4, 18.221.219.4], victims: *victim25}
+  - {date: 2018-02-14, start: "14:01", end: "15:31", label: SSH-Bruteforce, name_on_site: SSH-Bruteforce,
+     attackers: [172.31.70.6, 13.58.98.64], victims: *victim25}
+  - {date: 2018-02-15, start: "09:26", end: "10:09", label: DoS attacks-GoldenEye, name_on_site: DoS-GoldenEye,
+     attackers: [172.31.70.46, 18.219.211.138], victims: *victim25}
+  - {date: 2018-02-15, start: "10:59", end: "11:40", label: DoS attacks-Slowloris, name_on_site: DoS-Slowloris,
+     attackers: [172.31.70.8, 18.217.165.70], victims: *victim25}
+  - {date: 2018-02-16, start: "10:12", end: "11:08", label: DoS attacks-SlowHTTPTest, name_on_site: DoS-SlowHTTPTest,
+     attackers: [172.31.70.23, 13.59.126.31], victims: *victim25}
+  - {date: 2018-02-16, start: "13:45", end: "14:19", label: DoS attacks-Hulk, name_on_site: DoS-Hulk,
+     attackers: [172.31.70.16, 18.219.193.20], victims: *victim25}
+  - {date: 2018-02-20, start: "10:12", end: "11:17", label: DDoS attacks-LOIC-HTTP, name_on_site: DDoS attacks-LOIC-HTTP,
+     attackers: *ddos_bots, victims: *victim25}
+  - {date: 2018-02-20, start: "13:13", end: "13:32", label: DDoS attack-LOIC-UDP, name_on_site: DDoS-LOIC-UDP,
+     attackers: *ddos_bots, victims: *victim25}
+  - {date: 2018-02-21, start: "10:09", end: "10:43", label: DDoS attack-LOIC-UDP, name_on_site: DDOS-LOIC-UDP,
+     attackers: *ddos_bots, victims: *victim28}
+  - {date: 2018-02-21, start: "14:05", end: "15:05", label: DDoS attack-HOIC, name_on_site: DDOS-HOIC,
+     attackers: *ddos_bots, victims: *victim28}
+  - {date: 2018-02-22, start: "10:17", end: "11:24", label: Brute Force -Web, name_on_site: Brute Force -Web,
+     attackers: [18.218.115.60], victims: *victim28}
+  - {date: 2018-02-22, start: "13:50", end: "14:29", label: Brute Force -XSS, name_on_site: Brute Force -XSS,
+     attackers: [18.218.115.60], victims: *victim28}
+  - {date: 2018-02-22, start: "16:15", end: "16:29", label: SQL Injection, name_on_site: SQL Injection,
+     attackers: [18.218.115.60], victims: *victim28}
+  - {date: 2018-02-23, start: "10:03", end: "11:03", label: Brute Force -Web, name_on_site: Brute Force -Web,
+     attackers: [18.218.115.60], victims: *victim28}
+  - {date: 2018-02-23, start: "13:00", end: "14:10", label: Brute Force -XSS, name_on_site: Brute Force -XSS,
+     attackers: [18.218.115.60], victims: *victim28}
+  - {date: 2018-02-23, start: "15:05", end: "15:18", label: SQL Injection, name_on_site: SQL Injection,
+     attackers: [18.218.115.60], victims: *victim28}
+  - {date: 2018-02-28, start: "10:50", end: "12:05", label: Infilteration, name_on_site: Infiltration,
+     attackers: [13.58.225.34], victims: [18.221.148.137, 172.31.69.24], infiltrated: [172.31.69.24]}
+  - {date: 2018-02-28, start: "13:42", end: "14:40", label: Infilteration, name_on_site: Infiltration,
+     attackers: [13.58.225.34], victims: [18.221.148.137, 172.31.69.24], infiltrated: [172.31.69.24]}
+  - {date: 2018-03-01, start: "09:57", end: "10:55", label: Infilteration, name_on_site: Infiltration,
+     attackers: [13.58.225.34], victims: [18.216.254.154, 172.31.69.13], infiltrated: [172.31.69.13]}
+  - {date: 2018-03-01, start: "14:00", end: "15:37", label: Infilteration, name_on_site: Infiltration,
+     attackers: [13.58.225.34], victims: [18.216.254.154, 172.31.69.13], infiltrated: [172.31.69.13]}
+  - {date: 2018-03-02, start: "10:11", end: "11:34", label: Bot, name_on_site: Bot,
+     attackers: [18.219.211.138], victims: *bot_victims}
+  - {date: 2018-03-02, start: "14:24", end: "15:55", label: Bot, name_on_site: Bot,
+     attackers: [18.219.211.138], victims: *bot_victims}

@@ -1,0 +1,96 @@
+{
+ "variants": {
+  "hdr40_rstfwd": {
+   "tcp_hdr_max": 40,
+   "rst": "fwd"
+  },
+  "hdr40_rstbwd": {
+   "tcp_hdr_max": 40,
+   "rst": "bwd"
+  },
+  "hdr80_rstfwd": {
+   "tcp_hdr_max": 80,
+   "rst": "fwd"
+  },
+  "hdr80_rstbwd": {
+   "tcp_hdr_max": 80,
+   "rst": "bwd"
+  }
+ },
+ "default": {
+  "tcp_hdr_max": 60,
+  "rst": "both"
+ },
+ "flows_in_rule_windows": 4321420,
+ "by_default_label": {
+  "botnet_c2": {
+   "flows": 142921,
+   "ambiguous": 0,
+   "ambiguous_share": 0.0
+  },
+  "unknown": {
+   "flows": 598658,
+   "ambiguous": 299278,
+   "ambiguous_share": 0.499915
+  },
+  "dos": {
+   "flows": 1830734,
+   "ambiguous": 0,
+   "ambiguous_share": 0.0
+  },
+  "web_attack": {
+   "flows": 283,
+   "ambiguous": 0,
+   "ambiguous_share": 0.0
+  },
+  "infiltration": {
+   "flows": 570632,
+   "ambiguous": 0,
+   "ambiguous_share": 0.0
+  },
+  "benign": {
+   "flows": 1382,
+   "ambiguous": 0,
+   "ambiguous_share": 0.0
+  },
+  "ddos": {
+   "flows": 1082613,
+   "ambiguous": 0,
+   "ambiguous_share": 0.0
+  },
+  "bruteforce": {
+   "flows": 94197,
+   "ambiguous": 0,
+   "ambiguous_share": 0.0
+  }
+ },
+ "ambiguous_by_rule": {
+  "Botnet Ares - Attempted": 262,
+  "DoS Hulk - Attempted": 219,
+  "Web Attack - SQL - Attempted": 6,
+  "DoS GoldenEye - Attempted": 5970,
+  "DoS Slowloris - Attempted": 3492,
+  "Web Attack - XSS - Attempted": 1,
+  "DDoS-LOIC-HTTP - Attempted": 289328
+ },
+ "transitions": {
+  "hdr40_rstfwd": {
+   "unknown->botnet_c2": 262,
+   "unknown->dos": 3764,
+   "unknown->web_attack": 7,
+   "unknown->ddos": 289328
+  },
+  "hdr40_rstbwd": {
+   "unknown->dos": 9681,
+   "unknown->web_attack": 7,
+   "unknown->ddos": 289328
+  },
+  "hdr80_rstfwd": {
+   "unknown->botnet_c2": 4,
+   "unknown->dos": 53
+  },
+  "hdr80_rstbwd": {
+   "unknown->dos": 4249
+  }
+ }
+}

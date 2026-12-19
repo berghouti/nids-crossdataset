@@ -1,0 +1,4 @@
+dataset,table,train,test,train_benign,test_benign,captures,captures_in_test,within_label_temporal_order_ok,train_after_first_test_of_capture,train_rows_with_identical_test_features,train_test_identical_incl_timestamp
+cic_ids2017,cic_ids2017_flows,567723,202766,395374,141208,5,5,True,305288,35711,0
+cse_cic_ids2018,cse_cic_ids2018_flows,756635,272659,416215,151058,4450,4450,True,14011,3470,0
+iot_23,iot_23_flows,162996,58239,18971,6785,19,19,True,130577,593,0

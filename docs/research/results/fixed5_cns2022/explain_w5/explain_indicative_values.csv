@@ -1,0 +1,37 @@
+feature,source,target,n_indicative_values,source_attacks_covered,target_benign_on_values,target_attack_on_values,enriched_values,source_attacks_on_enriched,source_benign_on_enriched,target_benign_on_enriched
+win_init_fwd,cic_ids2017,cic_ids2017,1,0.001,0.0,0.0006,1024,0.317,0.052,0.052
+win_init_fwd,cic_ids2017,cse_cic_ids2018,1,0.001,0.0,0.0,1024,0.317,0.052,0.0023
+win_init_fwd,cic_ids2017,iot_23,1,0.001,0.0,0.0,1024,0.317,0.052,0.0
+win_init_fwd,cse_cic_ids2018,cic_ids2017,8,0.694,0.1674,0.3169,1024 26883 65535,0.692,0.0063,0.1671
+win_init_fwd,cse_cic_ids2018,cse_cic_ids2018,8,0.694,0.0063,0.6945,1024 26883 65535,0.692,0.0063,0.0063
+win_init_fwd,cse_cic_ids2018,iot_23,8,0.694,0.1089,0.0,1024 26883 65535,0.692,0.0063,0.1089
+win_init_fwd,iot_23,cic_ids2017,6,0.752,0.0237,0.0,0 39620 45506,0.733,0.0634,0.0237
+win_init_fwd,iot_23,cse_cic_ids2018,6,0.752,0.0021,0.0001,0 39620 45506,0.733,0.0634,0.0021
+win_init_fwd,iot_23,iot_23,6,0.752,0.0634,0.7518,0 39620 45506,0.733,0.0634,0.0634
+win_init_bwd,cic_ids2017,cic_ids2017,1,0.001,0.0,0.0006,0,0.606,0.0885,0.0885
+win_init_bwd,cic_ids2017,cse_cic_ids2018,1,0.001,0.0,0.0,0,0.606,0.0885,0.0132
+win_init_bwd,cic_ids2017,iot_23,1,0.001,0.0,0.0,0,0.606,0.0885,0.7988
+win_init_bwd,cse_cic_ids2018,cic_ids2017,2,0.885,0.0811,0.0,0 26847 26883,0.987,0.0461,0.1696
+win_init_bwd,cse_cic_ids2018,cse_cic_ids2018,2,0.885,0.0329,0.8848,0 26847 26883,0.987,0.0461,0.0461
+win_init_bwd,cse_cic_ids2018,iot_23,2,0.885,0.0036,0.0016,0 26847 26883,0.987,0.0461,0.8024
+win_init_bwd,iot_23,cic_ids2017,22,0.643,0.2382,0.1328,39620 64206,0.572,0.0014,0.0
+win_init_bwd,iot_23,cse_cic_ids2018,22,0.643,0.0005,0.2795,39620 64206,0.572,0.0014,0.0
+win_init_bwd,iot_23,iot_23,22,0.643,0.0245,0.6432,39620 64206,0.572,0.0014,0.0014
+flags_first,cic_ids2017,cic_ids2017,0,0.0,0.0,0.0,,0.0,0.0,0.0
+flags_first,cic_ids2017,cse_cic_ids2018,0,0.0,0.0,0.0,,0.0,0.0,0.0
+flags_first,cic_ids2017,iot_23,0,0.0,0.0,0.0,,0.0,0.0,0.0
+flags_first,cse_cic_ids2018,cic_ids2017,2,0.002,0.0002,0.0,,0.0,0.0,0.0
+flags_first,cse_cic_ids2018,cse_cic_ids2018,2,0.002,0.0,0.0025,,0.0,0.0,0.0
+flags_first,cse_cic_ids2018,iot_23,2,0.002,0.0,0.0,,0.0,0.0,0.0
+flags_first,iot_23,cic_ids2017,3,0.722,0.0207,0.0,191 255,0.572,0.0014,0.0
+flags_first,iot_23,cse_cic_ids2018,3,0.722,0.0016,0.0001,191 255,0.572,0.0014,0.0
+flags_first,iot_23,iot_23,3,0.722,0.0631,0.7224,191 255,0.572,0.0014,0.0014
+resp_port,cic_ids2017,cic_ids2017,0,0.0,0.0,0.0,,0.0,0.0,0.0
+resp_port,cic_ids2017,cse_cic_ids2018,0,0.0,0.0,0.0,,0.0,0.0,0.0
+resp_port,cic_ids2017,iot_23,0,0.0,0.0,0.0,,0.0,0.0,0.0
+resp_port,cse_cic_ids2018,cic_ids2017,3,0.49,0.0112,0.0164,22 8080,0.489,0.0004,0.011
+resp_port,cse_cic_ids2018,cse_cic_ids2018,3,0.49,0.0004,0.4896,22 8080,0.489,0.0004,0.0004
+resp_port,cse_cic_ids2018,iot_23,3,0.49,0.2599,0.2053,22 8080,0.489,0.0004,0.2598
+resp_port,iot_23,cic_ids2017,6,0.195,0.0002,0.0024,6667 37215,0.035,0.0,0.0001
+resp_port,iot_23,cse_cic_ids2018,6,0.195,0.0003,0.0004,6667 37215,0.035,0.0,0.0
+resp_port,iot_23,iot_23,6,0.195,0.1102,0.1946,6667 37215,0.035,0.0,0.0

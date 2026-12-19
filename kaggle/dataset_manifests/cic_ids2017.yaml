@@ -1,0 +1,56 @@
+# Dataset manifest (research metadata only; no data). 'verified: true' on a Kaggle slug = slug seen in web
+# search on verified_on; content not inspected. UNVERIFIED fields must be confirmed in 02_dataset_acquisition.
+slug: cic_ids2017
+name: CIC-IDS2017
+publisher: Canadian Institute for Cybersecurity (CIC), University of New Brunswick
+official_url: https://www.unb.ca/cic/datasets/ids-2017.html
+kaggle_slugs:
+- slug: dhoogla/cicids2017
+  verified: true
+- slug: chethuhn/network-intrusion-dataset
+  verified: true
+- slug: bertvankeulen/cicids-2017
+  verified: true
+- slug: ericanacletoribeiro/cicids2017-cleaned-and-preprocessed
+  verified: true
+- slug: dhoogla/cicidscollection
+  verified: true
+license: 'CIC terms: redistribution/mirroring allowed with citation (quoted via mirror; exact text UNVERIFIED)'
+size_gb: 50
+formats:
+- PCAP
+- CSV (CICFlowMeter)
+pcap_available: true
+pcap_size_gb: 50
+labels: per-flow Label column (BENIGN or attack name); use Distrinet relabelled CSV instead
+attack_categories:
+- FTP-Patator
+- SSH-Patator
+- DoS Hulk
+- DoS GoldenEye
+- DoS Slowloris
+- DoS Slowhttptest
+- Heartbleed
+- Web Brute Force
+- Web XSS
+- Web SQL Injection
+- Infiltration
+- Bot (Ares)
+- PortScan
+- DDoS (LOIC)
+timestamps: yes, per flow in GeneratedLabelledFlows CSV (second/minute resolution; timezone offset vs PCAP reported, UNVERIFIED)
+label_mapping: 'Join packet-derived bidirectional flows to Distrinet CSV on normalised 5-tuple + flow start within tolerance;
+  calibrate per-day time offset; unmatched -> unknown (excluded). Fallback: attacker IP + attack windows.'
+limitations:
+- 'Engelen et al. 2021: >20% traces reconstructed/relabelled (CICFlowMeter termination bugs, mislabelled windows)'
+- 'Lanvin et al. 2022: packet misorder, duplication, unlabelled attacks'
+- Timeout-split flows not merged (arXiv 1910.02203)
+- 'Single attacker host: OS fingerprint (TTL, TCP window) shortcut risk'
+- PCAP size per day ~8-13 GB; total ~48-52 GB (COMIDDS 48.4 GB packed)
+suitability:
+  early_model: high
+  deep_model: high
+  cross_dataset: high
+verified_on: '2026-11-19'
+notes: No verified Kaggle PCAP mirror; HF mirror bencorn/CICIDS2017 lists PCAPs (licence 'other'). Acquire via 02 notebook
+  day by day.

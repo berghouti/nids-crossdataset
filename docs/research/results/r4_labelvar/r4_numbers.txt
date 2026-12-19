@@ -1,0 +1,115 @@
+## CSE test set per policy (unknown flows are excluded, so the evaluated CSE flows differ by policy)
+
+    table           policy  cse_test_n  cse_test_attack_share
+ early_w1       A schedule      288601                  0.477
+ early_w1 B drop_attempted      247453                  0.390
+ early_w1        C add_new      300000                  0.518
+ early_w1        D CNS2022      272659                  0.446
+ early_w5       A schedule      288601                  0.477
+ early_w5 B drop_attempted      247453                  0.390
+ early_w5        C add_new      300000                  0.518
+ early_w5        D CNS2022      272659                  0.446
+early_w10       A schedule      288601                  0.477
+early_w10 B drop_attempted      247453                  0.390
+early_w10        C add_new      300000                  0.518
+early_w10        D CNS2022      272659                  0.446
+    flows       A schedule      288601                  0.477
+    flows B drop_attempted      247453                  0.390
+    flows        C add_new      300000                  0.518
+    flows        D CNS2022      272659                  0.446
+
+## Mean cross-dataset ROC-AUC (six pairs; 95% t-interval over 5 seeds), CSE pairs, CIC/IoT pairs, CSE in-domain
+
+    table           policy       cross6 cse_pairs4 cic_iot_pairs2 cse_in_domain lodo_to_cse
+ early_w1       A schedule 0.691+-0.043      0.766          0.539         0.997       0.640
+ early_w1 B drop_attempted 0.633+-0.041      0.680          0.539         1.000       0.551
+ early_w1        C add_new 0.703+-0.039      0.784          0.539         0.997       0.684
+ early_w1        D CNS2022 0.639+-0.045      0.689          0.539         0.999       0.628
+ early_w5       A schedule 0.736+-0.008      0.691          0.826         1.000       0.807
+ early_w5 B drop_attempted 0.689+-0.029      0.620          0.826         1.000       0.679
+ early_w5        C add_new 0.784+-0.009      0.763          0.826         1.000       0.827
+ early_w5        D CNS2022 0.772+-0.015      0.745          0.826         1.000       0.732
+early_w10       A schedule 0.705+-0.016      0.720          0.676         1.000       0.747
+early_w10 B drop_attempted 0.704+-0.025      0.718          0.676         1.000       0.636
+early_w10        C add_new 0.722+-0.027      0.746          0.676         1.000       0.784
+early_w10        D CNS2022 0.750+-0.014      0.787          0.676         1.000       0.709
+    flows       A schedule 0.639+-0.006      0.708          0.500         1.000       0.833
+    flows B drop_attempted 0.591+-0.024      0.636          0.500         1.000       0.741
+    flows        C add_new 0.658+-0.014      0.737          0.500         1.000       0.858
+    flows        D CNS2022 0.638+-0.020      0.707          0.500         1.000       0.792
+
+## Per pair (mean over seeds)
+
+    table           policy   C>S   C>I   S>C   S>I   I>C   I>S
+ early_w1       A schedule 0.780 0.523 0.615 0.825 0.556 0.844
+ early_w1 B drop_attempted 0.656 0.523 0.557 0.775 0.556 0.731
+ early_w1        C add_new 0.801 0.523 0.712 0.765 0.556 0.859
+ early_w1        D CNS2022 0.710 0.523 0.772 0.501 0.556 0.774
+ early_w5       A schedule 0.881 0.893 0.879 0.547 0.760 0.458
+ early_w5 B drop_attempted 0.795 0.893 0.732 0.562 0.760 0.392
+ early_w5        C add_new 0.891 0.893 0.919 0.778 0.760 0.463
+ early_w5        D CNS2022 0.827 0.893 0.864 0.876 0.760 0.412
+early_w10       A schedule 0.889 0.728 0.682 0.734 0.624 0.574
+early_w10 B drop_attempted 0.838 0.728 0.637 0.850 0.624 0.546
+early_w10        C add_new 0.902 0.728 0.836 0.673 0.624 0.572
+early_w10        D CNS2022 0.865 0.728 0.823 0.908 0.624 0.551
+    flows       A schedule 0.890 0.450 0.639 0.784 0.550 0.519
+    flows B drop_attempted 0.821 0.450 0.570 0.732 0.550 0.422
+    flows        C add_new 0.905 0.450 0.768 0.788 0.550 0.487
+    flows        D CNS2022 0.854 0.450 0.771 0.802 0.550 0.400
+
+## Change of mean cross ROC-AUC against A, paired by seed (Holm over the 12 tests)
+
+    table             vs_A  delta_cross6 seeds_pos        p   p_holm
+ early_w1 B drop_attempted       -0.0578       0/5 0.000045 0.000495
+ early_w1        C add_new        0.0120       5/5 0.016154 0.064616
+ early_w1        D CNS2022       -0.0513       0/5 0.001279 0.010229
+ early_w1      (B-A)+(C-A)       -0.0458                NaN      NaN
+ early_w5 B drop_attempted       -0.0474       0/5 0.003516 0.022573
+ early_w5        C add_new        0.0477       5/5 0.000169 0.001687
+ early_w5        D CNS2022        0.0357       5/5 0.000629 0.005657
+ early_w5      (B-A)+(C-A)        0.0004                NaN      NaN
+early_w10 B drop_attempted       -0.0013       3/5 0.777865 1.000000
+early_w10        C add_new        0.0174       4/5 0.021144 0.064616
+early_w10        D CNS2022        0.0448       5/5 0.000008 0.000092
+early_w10      (B-A)+(C-A)        0.0161                NaN      NaN
+    flows B drop_attempted       -0.0479       0/5 0.003225 0.022573
+    flows        C add_new        0.0192       5/5 0.006131 0.030656
+    flows        D CNS2022       -0.0010       3/5 0.891310 1.000000
+    flows      (B-A)+(C-A)       -0.0287                NaN      NaN
+
+## Ablation per policy (paired by seed; per-direction mean changes)
+
+    table           policy        removed delta_cross  ci95 seeds_pos    C>I    I>C    S>I    C>S
+ early_w1       A schedule os_fingerprint      -0.047 0.044       0/5 -0.272 +0.083 -0.275 +0.123
+ early_w1       A schedule           size      -0.048 0.048       0/5 +0.035 -0.029 -0.086 -0.007
+ early_w1 B drop_attempted os_fingerprint      -0.020 0.040       1/5 -0.272 +0.083 -0.385 +0.250
+ early_w1 B drop_attempted           size      -0.045 0.049       0/5 +0.035 -0.029 -0.082 -0.013
+ early_w1        C add_new os_fingerprint      -0.025 0.035       1/5 -0.272 +0.083 -0.213 +0.111
+ early_w1        C add_new           size      -0.030 0.037       0/5 +0.035 -0.029 -0.073 -0.006
+ early_w1        D CNS2022 os_fingerprint      +0.011 0.049       3/5 -0.272 +0.083 -0.097 +0.208
+ early_w1        D CNS2022           size      -0.029 0.049       1/5 +0.035 -0.029 +0.023 -0.010
+ early_w5       A schedule os_fingerprint      +0.024 0.013       5/5 +0.037 +0.016 +0.109 +0.002
+ early_w5       A schedule           size      -0.048 0.016       0/5 -0.247 -0.264 +0.155 -0.012
+ early_w5 B drop_attempted os_fingerprint      -0.031 0.045       0/5 +0.037 +0.016 -0.218 +0.002
+ early_w5 B drop_attempted           size      -0.048 0.006       0/5 -0.247 -0.264 +0.016 +0.006
+ early_w5        C add_new os_fingerprint      -0.024 0.021       0/5 +0.037 +0.016 -0.178 +0.002
+ early_w5        C add_new           size      -0.066 0.021       0/5 -0.247 -0.264 +0.123 -0.018
+ early_w5        D CNS2022 os_fingerprint      -0.032 0.018       0/5 +0.037 +0.016 -0.265 +0.002
+ early_w5        D CNS2022           size      -0.088 0.018       0/5 -0.247 -0.264 -0.056 -0.006
+early_w10       A schedule os_fingerprint      +0.061 0.022       5/5 +0.038 +0.104 +0.148 -0.014
+early_w10       A schedule           size      -0.015 0.023       1/5 +0.193 -0.138 -0.138 -0.031
+early_w10 B drop_attempted os_fingerprint      -0.024 0.027       1/5 +0.038 +0.104 -0.345 -0.034
+early_w10 B drop_attempted           size      -0.015 0.022       1/5 +0.193 -0.138 -0.052 -0.047
+early_w10        C add_new os_fingerprint      +0.017 0.030       4/5 +0.038 +0.104 -0.173 -0.010
+early_w10        C add_new           size      +0.028 0.022       5/5 +0.193 -0.138 +0.218 -0.034
+early_w10        D CNS2022 os_fingerprint      -0.009 0.029       2/5 +0.038 +0.104 -0.262 -0.024
+early_w10        D CNS2022           size      -0.014 0.015       0/5 +0.193 -0.138 +0.004 -0.047
+    flows       A schedule os_fingerprint      -0.011 0.022       2/5 -0.097 +0.019 -0.027 +0.035
+    flows       A schedule           size      +0.087 0.010       5/5 +0.445 -0.130 +0.070 -0.066
+    flows B drop_attempted os_fingerprint      +0.031 0.022       5/5 -0.097 +0.019 +0.091 +0.070
+    flows B drop_attempted           size      +0.068 0.013       5/5 +0.445 -0.130 -0.104 -0.077
+    flows        C add_new os_fingerprint      +0.018 0.006       5/5 -0.097 +0.019 +0.037 +0.029
+    flows        C add_new           size      +0.083 0.015       5/5 +0.445 -0.130 +0.126 -0.060
+    flows        D CNS2022 os_fingerprint      +0.009 0.017       3/5 -0.097 +0.019 -0.026 +0.054
+    flows        D CNS2022           size      +0.081 0.018       5/5 +0.445 -0.130 +0.094 -0.067

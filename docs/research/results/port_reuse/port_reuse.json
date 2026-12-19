@@ -1,0 +1,72 @@
+{
+ "client_connections": 6,
+ "client_port": 40404,
+ "server_port": 18080,
+ "gap_s": 1.0,
+ "packets": 84,
+ "tcp_connections_syn": 6,
+ "windows": {
+  "W5_kernel_rule": {
+   "classified_flows": 1,
+   "terminated": 0,
+   "packets_per_flow": [
+    5
+   ]
+  },
+  "W5_rearm_any_syn": {
+   "classified_flows": 6,
+   "terminated": 0,
+   "packets_per_flow": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ]
+  },
+  "W10_kernel_rule": {
+   "classified_flows": 1,
+   "terminated": 0,
+   "packets_per_flow": [
+    10
+   ]
+  },
+  "W10_rearm_any_syn": {
+   "classified_flows": 6,
+   "terminated": 0,
+   "packets_per_flow": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ]
+  },
+  "W20_kernel_rule": {
+   "classified_flows": 6,
+   "terminated": 6,
+   "packets_per_flow": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ]
+  },
+  "W20_rearm_any_syn": {
+   "classified_flows": 6,
+   "terminated": 6,
+   "packets_per_flow": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ]
+  }
+ }
+}

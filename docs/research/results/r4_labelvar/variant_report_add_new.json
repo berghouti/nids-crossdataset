@@ -1,0 +1,17 @@
+{
+ "variant": "add_new",
+ "changes_vs_schedule": {
+  "early_w5:unknown->infiltration": 562384,
+  "early_w10:unknown->infiltration": 562384,
+  "flows:unknown->infiltration": 562384,
+  "early_w1:unknown->infiltration": 562252,
+  "early_w1:unknown->botnet_c2": 44315,
+  "early_w5:unknown->botnet_c2": 44315,
+  "early_w10:unknown->botnet_c2": 44315,
+  "flows:unknown->botnet_c2": 44315,
+  "flows:benign->infiltration": 8238,
+  "early_w1:benign->infiltration": 8237,
+  "early_w5:benign->infiltration": 8237,
+  "early_w10:benign->infiltration": 8237
+ }
+}

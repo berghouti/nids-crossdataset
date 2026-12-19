@@ -1,0 +1,722 @@
+{
+"cic_ids2017::kernel|cse_cic_ids2018|1337|src": {
+"src": 0.008826947528076164,
+"cal": 0.9963312081657173
+},
+"cic_ids2017::kernel|cse_cic_ids2018|1337|aug": {
+"src": NaN,
+"cal": 0.1575652117138345
+},
+"cic_ids2017::kernel|iot_23|1337|src": {
+"src": 0.3365174820071153,
+"cal": 0.8488310493837683
+},
+"cic_ids2017::kernel|iot_23|1337|aug": {
+"src": NaN,
+"cal": 0.07782398167154089
+},
+"cic_ids2017::iforest|-|1337|tb": {
+"src": NaN,
+"cal": 0.6708230996646112
+},
+"cic_ids2017::robustz|-|1337|tb": {
+"src": NaN,
+"cal": 3.430181714467267
+},
+"cic_ids2017::kernel|cse_cic_ids2018|7|src": {
+"src": 0.010276667831812407,
+"cal": 0.9963312444432627
+},
+"cic_ids2017::kernel|cse_cic_ids2018|7|aug": {
+"src": NaN,
+"cal": 0.10779105039036789
+},
+"cic_ids2017::kernel|iot_23|7|src": {
+"src": 0.3296419569029614,
+"cal": 0.8823978924078428
+},
+"cic_ids2017::kernel|iot_23|7|aug": {
+"src": NaN,
+"cal": 0.0628779375717053
+},
+"cic_ids2017::iforest|-|7|tb": {
+"src": NaN,
+"cal": 0.6596704404086512
+},
+"cic_ids2017::robustz|-|7|tb": {
+"src": NaN,
+"cal": 3.431896655740801
+},
+"cic_ids2017::kernel|cse_cic_ids2018|42|src": {
+"src": 0.009824140973182661,
+"cal": 0.9962169233002083
+},
+"cic_ids2017::kernel|cse_cic_ids2018|42|aug": {
+"src": NaN,
+"cal": 0.06655891608781016
+},
+"cic_ids2017::kernel|iot_23|42|src": {
+"src": 0.36087030315960916,
+"cal": 0.7963382642654386
+},
+"cic_ids2017::kernel|iot_23|42|aug": {
+"src": NaN,
+"cal": 0.06281442348458335
+},
+"cic_ids2017::iforest|-|42|tb": {
+"src": NaN,
+"cal": 0.6603011350824519
+},
+"cic_ids2017::robustz|-|42|tb": {
+"src": NaN,
+"cal": 3.4152260783973363
+},
+"cic_ids2017::kernel|cse_cic_ids2018|123|src": {
+"src": 0.008910425080881764,
+"cal": 0.9963311905564134
+},
+"cic_ids2017::kernel|cse_cic_ids2018|123|aug": {
+"src": NaN,
+"cal": 0.09220219530961736
+},
+"cic_ids2017::kernel|iot_23|123|src": {
+"src": 0.33115657951743876,
+"cal": 0.9100899961471016
+},
+"cic_ids2017::kernel|iot_23|123|aug": {
+"src": NaN,
+"cal": 0.049505570898748616
+},
+"cic_ids2017::iforest|-|123|tb": {
+"src": NaN,
+"cal": 0.6621039911280667
+},
+"cic_ids2017::robustz|-|123|tb": {
+"src": NaN,
+"cal": 3.4378039634587694
+},
+"cic_ids2017::kernel|cse_cic_ids2018|2026|src": {
+"src": 0.0087034104507678,
+"cal": 0.9963313246028431
+},
+"cic_ids2017::kernel|cse_cic_ids2018|2026|aug": {
+"src": NaN,
+"cal": 0.1850253814517419
+},
+"cic_ids2017::kernel|iot_23|2026|src": {
+"src": 0.32996050064015864,
+"cal": 0.8404623481367914
+},
+"cic_ids2017::kernel|iot_23|2026|aug": {
+"src": NaN,
+"cal": 0.04805670570959247
+},
+"cic_ids2017::iforest|-|2026|tb": {
+"src": NaN,
+"cal": 0.6541018827955845
+},
+"cic_ids2017::robustz|-|2026|tb": {
+"src": NaN,
+"cal": 3.4226761274476103
+},
+"cic_ids2017::kernel|cse_cic_ids2018|11|src": {
+"src": 0.009019794036162198,
+"cal": 0.9963315099533618
+},
+"cic_ids2017::kernel|cse_cic_ids2018|11|aug": {
+"src": NaN,
+"cal": 0.098460701826952
+},
+"cic_ids2017::kernel|iot_23|11|src": {
+"src": 0.35308665340936124,
+"cal": 0.7630426108919383
+},
+"cic_ids2017::kernel|iot_23|11|aug": {
+"src": NaN,
+"cal": 0.04364838208567558
+},
+"cic_ids2017::iforest|-|11|tb": {
+"src": NaN,
+"cal": 0.6643026369965304
+},
+"cic_ids2017::robustz|-|11|tb": {
+"src": NaN,
+"cal": 3.4458673013683594
+},
+"cic_ids2017::kernel|cse_cic_ids2018|21|src": {
+"src": 0.00804565394681013,
+"cal": 0.9963311905942601
+},
+"cic_ids2017::kernel|cse_cic_ids2018|21|aug": {
+"src": NaN,
+"cal": 0.09151950285253635
+},
+"cic_ids2017::kernel|iot_23|21|src": {
+"src": 0.3217026510462202,
+"cal": 0.7072752002503602
+},
+"cic_ids2017::kernel|iot_23|21|aug": {
+"src": NaN,
+"cal": 0.06574891558347012
+},
+"cic_ids2017::iforest|-|21|tb": {
+"src": NaN,
+"cal": 0.6625412731726446
+},
+"cic_ids2017::robustz|-|21|tb": {
+"src": NaN,
+"cal": 3.4193388484515657
+},
+"cic_ids2017::kernel|cse_cic_ids2018|31|src": {
+"src": 0.00987149816095736,
+"cal": 0.9963311905448804
+},
+"cic_ids2017::kernel|cse_cic_ids2018|31|aug": {
+"src": NaN,
+"cal": 0.19502832125785163
+},
+"cic_ids2017::kernel|iot_23|31|src": {
+"src": 0.35938088576261057,
+"cal": 0.8401512029292819
+},
+"cic_ids2017::kernel|iot_23|31|aug": {
+"src": NaN,
+"cal": 0.07192124711921878
+},
+"cic_ids2017::iforest|-|31|tb": {
+"src": NaN,
+"cal": 0.6708182203458202
+},
+"cic_ids2017::robustz|-|31|tb": {
+"src": NaN,
+"cal": 3.447738241744221
+},
+"cic_ids2017::kernel|cse_cic_ids2018|99|src": {
+"src": 0.011312518969566162,
+"cal": 0.9961684159177675
+},
+"cic_ids2017::kernel|cse_cic_ids2018|99|aug": {
+"src": NaN,
+"cal": 0.14243231249666863
+},
+"cic_ids2017::kernel|iot_23|99|src": {
+"src": 0.31234870357919203,
+"cal": 0.8191947628229105
+},
+"cic_ids2017::kernel|iot_23|99|aug": {
+"src": NaN,
+"cal": 0.0669402405096405
+},
+"cic_ids2017::iforest|-|99|tb": {
+"src": NaN,
+"cal": 0.649418547237658
+},
+"cic_ids2017::robustz|-|99|tb": {
+"src": NaN,
+"cal": 3.4621295775638767
+},
+"cic_ids2017::kernel|cse_cic_ids2018|2024|src": {
+"src": 0.008828215049160024,
+"cal": 0.9963312298361088
+},
+"cic_ids2017::kernel|cse_cic_ids2018|2024|aug": {
+"src": NaN,
+"cal": 0.09470853049039335
+},
+"cic_ids2017::kernel|iot_23|2024|src": {
+"src": 0.3319074543108433,
+"cal": 0.7606265255863225
+},
+"cic_ids2017::kernel|iot_23|2024|aug": {
+"src": NaN,
+"cal": 0.06305437390255238
+},
+"cic_ids2017::iforest|-|2024|tb": {
+"src": NaN,
+"cal": 0.6544917922685679
+},
+"cic_ids2017::robustz|-|2024|tb": {
+"src": NaN,
+"cal": 3.404001211552761
+},
+"cse_cic_ids2018::kernel|cic_ids2017|1337|src": {
+"src": 0.698122433303281,
+"cal": 0.9078045649123692
+},
+"cse_cic_ids2018::kernel|cic_ids2017|1337|aug": {
+"src": NaN,
+"cal": 0.02893840122257731
+},
+"cse_cic_ids2018::kernel|iot_23|1337|src": {
+"src": 0.3365174820071153,
+"cal": 0.48869507480482516
+},
+"cse_cic_ids2018::kernel|iot_23|1337|aug": {
+"src": NaN,
+"cal": 0.0037258715174463726
+},
+"cse_cic_ids2018::iforest|-|1337|tb": {
+"src": NaN,
+"cal": 0.6742737496367477
+},
+"cse_cic_ids2018::robustz|-|1337|tb": {
+"src": NaN,
+"cal": 2.7478637148322163
+},
+"cse_cic_ids2018::kernel|cic_ids2017|7|src": {
+"src": 0.6930542427544283,
+"cal": 0.8732134501394369
+},
+"cse_cic_ids2018::kernel|cic_ids2017|7|aug": {
+"src": NaN,
+"cal": 0.02394255371543832
+},
+"cse_cic_ids2018::kernel|iot_23|7|src": {
+"src": 0.3296419569029614,
+"cal": 0.6360393167262042
+},
+"cse_cic_ids2018::kernel|iot_23|7|aug": {
+"src": NaN,
+"cal": 0.00398917693863237
+},
+"cse_cic_ids2018::iforest|-|7|tb": {
+"src": NaN,
+"cal": 0.679363651110666
+},
+"cse_cic_ids2018::robustz|-|7|tb": {
+"src": NaN,
+"cal": 2.8764448595794003
+},
+"cse_cic_ids2018::kernel|cic_ids2017|42|src": {
+"src": 0.7003335051527138,
+"cal": 0.9954411200352156
+},
+"cse_cic_ids2018::kernel|cic_ids2017|42|aug": {
+"src": NaN,
+"cal": 0.022705218673848088
+},
+"cse_cic_ids2018::kernel|iot_23|42|src": {
+"src": 0.36087030315960916,
+"cal": 0.4613462169532575
+},
+"cse_cic_ids2018::kernel|iot_23|42|aug": {
+"src": NaN,
+"cal": 0.003757559573053596
+},
+"cse_cic_ids2018::iforest|-|42|tb": {
+"src": NaN,
+"cal": 0.6838666483157857
+},
+"cse_cic_ids2018::robustz|-|42|tb": {
+"src": NaN,
+"cal": 3.2102459164775454
+},
+"cse_cic_ids2018::kernel|cic_ids2017|123|src": {
+"src": 0.6851935706009876,
+"cal": 0.9947799506239585
+},
+"cse_cic_ids2018::kernel|cic_ids2017|123|aug": {
+"src": NaN,
+"cal": 0.029780926240364842
+},
+"cse_cic_ids2018::kernel|iot_23|123|src": {
+"src": 0.33115657951743876,
+"cal": 0.758338327606267
+},
+"cse_cic_ids2018::kernel|iot_23|123|aug": {
+"src": NaN,
+"cal": 0.004071340666468211
+},
+"cse_cic_ids2018::iforest|-|123|tb": {
+"src": NaN,
+"cal": 0.6710248873026017
+},
+"cse_cic_ids2018::robustz|-|123|tb": {
+"src": NaN,
+"cal": 2.8608423834752084
+},
+"cse_cic_ids2018::kernel|cic_ids2017|2026|src": {
+"src": 0.6888459363565165,
+"cal": 0.7586718529501718
+},
+"cse_cic_ids2018::kernel|cic_ids2017|2026|aug": {
+"src": NaN,
+"cal": 0.028378143319613167
+},
+"cse_cic_ids2018::kernel|iot_23|2026|src": {
+"src": 0.32996050064015864,
+"cal": 0.5547715163621851
+},
+"cse_cic_ids2018::kernel|iot_23|2026|aug": {
+"src": NaN,
+"cal": 0.003761105513624812
+},
+"cse_cic_ids2018::iforest|-|2026|tb": {
+"src": NaN,
+"cal": 0.6789088793945358
+},
+"cse_cic_ids2018::robustz|-|2026|tb": {
+"src": NaN,
+"cal": 2.7925987129669054
+},
+"cse_cic_ids2018::kernel|cic_ids2017|11|src": {
+"src": 0.6904827349154586,
+"cal": 0.9509956565446789
+},
+"cse_cic_ids2018::kernel|cic_ids2017|11|aug": {
+"src": NaN,
+"cal": 0.022672152848583156
+},
+"cse_cic_ids2018::kernel|iot_23|11|src": {
+"src": 0.35308665340936124,
+"cal": 0.6118719058512013
+},
+"cse_cic_ids2018::kernel|iot_23|11|aug": {
+"src": NaN,
+"cal": 0.0043279160284333896
+},
+"cse_cic_ids2018::iforest|-|11|tb": {
+"src": NaN,
+"cal": 0.6679231482045733
+},
+"cse_cic_ids2018::robustz|-|11|tb": {
+"src": NaN,
+"cal": 2.800692724425824
+},
+"cse_cic_ids2018::kernel|cic_ids2017|21|src": {
+"src": 0.6799411585344256,
+"cal": 0.9919146295677288
+},
+"cse_cic_ids2018::kernel|cic_ids2017|21|aug": {
+"src": NaN,
+"cal": 0.028107431109349053
+},
+"cse_cic_ids2018::kernel|iot_23|21|src": {
+"src": 0.3217026510462202,
+"cal": 0.46630161918553237
+},
+"cse_cic_ids2018::kernel|iot_23|21|aug": {
+"src": NaN,
+"cal": 0.004846191475913325
+},
+"cse_cic_ids2018::iforest|-|21|tb": {
+"src": NaN,
+"cal": 0.6612852703097278
+},
+"cse_cic_ids2018::robustz|-|21|tb": {
+"src": NaN,
+"cal": 2.862564787957241
+},
+"cse_cic_ids2018::kernel|cic_ids2017|31|src": {
+"src": 0.6868024478177313,
+"cal": 0.9262216892965005
+},
+"cse_cic_ids2018::kernel|cic_ids2017|31|aug": {
+"src": NaN,
+"cal": 0.02232908587459523
+},
+"cse_cic_ids2018::kernel|iot_23|31|src": {
+"src": 0.35938088576261057,
+"cal": 0.6706011869393061
+},
+"cse_cic_ids2018::kernel|iot_23|31|aug": {
+"src": NaN,
+"cal": 0.004066658733510593
+},
+"cse_cic_ids2018::iforest|-|31|tb": {
+"src": NaN,
+"cal": 0.6895535346295643
+},
+"cse_cic_ids2018::robustz|-|31|tb": {
+"src": NaN,
+"cal": 2.8514333929311353
+},
+"cse_cic_ids2018::kernel|cic_ids2017|99|src": {
+"src": 0.6797439316582964,
+"cal": 0.9379866841769304
+},
+"cse_cic_ids2018::kernel|cic_ids2017|99|aug": {
+"src": NaN,
+"cal": 0.03202003909644491
+},
+"cse_cic_ids2018::kernel|iot_23|99|src": {
+"src": 0.31234870357919203,
+"cal": 0.5932102538112932
+},
+"cse_cic_ids2018::kernel|iot_23|99|aug": {
+"src": NaN,
+"cal": 0.0045654703650487355
+},
+"cse_cic_ids2018::iforest|-|99|tb": {
+"src": NaN,
+"cal": 0.6781031091606728
+},
+"cse_cic_ids2018::robustz|-|99|tb": {
+"src": NaN,
+"cal": 3.0547408288677835
+},
+"cse_cic_ids2018::kernel|cic_ids2017|2024|src": {
+"src": 0.6891317229604572,
+"cal": 0.9865941168525687
+},
+"cse_cic_ids2018::kernel|cic_ids2017|2024|aug": {
+"src": NaN,
+"cal": 0.047851160108819
+},
+"cse_cic_ids2018::kernel|iot_23|2024|src": {
+"src": 0.3319074543108433,
+"cal": 0.5960585028115868
+},
+"cse_cic_ids2018::kernel|iot_23|2024|aug": {
+"src": NaN,
+"cal": 0.004108426378360801
+},
+"cse_cic_ids2018::iforest|-|2024|tb": {
+"src": NaN,
+"cal": 0.6692645717436861
+},
+"cse_cic_ids2018::robustz|-|2024|tb": {
+"src": NaN,
+"cal": 2.820433022097952
+},
+"iot_23::kernel|cic_ids2017|1337|src": {
+"src": 0.698122433303281,
+"cal": 0.8249171061978511
+},
+"iot_23::kernel|cic_ids2017|1337|aug": {
+"src": NaN,
+"cal": 0.02117283034800906
+},
+"iot_23::kernel|cse_cic_ids2018|1337|src": {
+"src": 0.008826947528076164,
+"cal": 0.2631991601286623
+},
+"iot_23::kernel|cse_cic_ids2018|1337|aug": {
+"src": NaN,
+"cal": 0.022990717686264345
+},
+"iot_23::iforest|-|1337|tb": {
+"src": NaN,
+"cal": 0.6718309515649254
+},
+"iot_23::robustz|-|1337|tb": {
+"src": NaN,
+"cal": 3.172281760783971
+},
+"iot_23::kernel|cic_ids2017|7|src": {
+"src": 0.6930542427544283,
+"cal": 0.8184584886411497
+},
+"iot_23::kernel|cic_ids2017|7|aug": {
+"src": NaN,
+"cal": 0.014919675363645133
+},
+"iot_23::kernel|cse_cic_ids2018|7|src": {
+"src": 0.010276667831812407,
+"cal": 0.5130227427658038
+},
+"iot_23::kernel|cse_cic_ids2018|7|aug": {
+"src": NaN,
+"cal": 0.018669735940499605
+},
+"iot_23::iforest|-|7|tb": {
+"src": NaN,
+"cal": 0.6815361259295966
+},
+"iot_23::robustz|-|7|tb": {
+"src": NaN,
+"cal": 3.1747530352194038
+},
+"iot_23::kernel|cic_ids2017|42|src": {
+"src": 0.7003335051527138,
+"cal": 0.7998036241116988
+},
+"iot_23::kernel|cic_ids2017|42|aug": {
+"src": NaN,
+"cal": 0.02280250613660461
+},
+"iot_23::kernel|cse_cic_ids2018|42|src": {
+"src": 0.009824140973182661,
+"cal": 0.48789309035466594
+},
+"iot_23::kernel|cse_cic_ids2018|42|aug": {
+"src": NaN,
+"cal": 0.02734196135796673
+},
+"iot_23::iforest|-|42|tb": {
+"src": NaN,
+"cal": 0.6615134739933296
+},
+"iot_23::robustz|-|42|tb": {
+"src": NaN,
+"cal": 3.141876222691145
+},
+"iot_23::kernel|cic_ids2017|123|src": {
+"src": 0.6851935706009876,
+"cal": 0.6859029994294552
+},
+"iot_23::kernel|cic_ids2017|123|aug": {
+"src": NaN,
+"cal": 0.02869899256699143
+},
+"iot_23::kernel|cse_cic_ids2018|123|src": {
+"src": 0.008910425080881764,
+"cal": 0.4235298750212676
+},
+"iot_23::kernel|cse_cic_ids2018|123|aug": {
+"src": NaN,
+"cal": 0.016103648283233872
+},
+"iot_23::iforest|-|123|tb": {
+"src": NaN,
+"cal": 0.6744015807789202
+},
+"iot_23::robustz|-|123|tb": {
+"src": NaN,
+"cal": 3.165458976569368
+},
+"iot_23::kernel|cic_ids2017|2026|src": {
+"src": 0.6888459363565165,
+"cal": 0.14839384725387744
+},
+"iot_23::kernel|cic_ids2017|2026|aug": {
+"src": NaN,
+"cal": 0.027972759540408076
+},
+"iot_23::kernel|cse_cic_ids2018|2026|src": {
+"src": 0.0087034104507678,
+"cal": 0.9454418352365686
+},
+"iot_23::kernel|cse_cic_ids2018|2026|aug": {
+"src": NaN,
+"cal": 0.0219181932428234
+},
+"iot_23::iforest|-|2026|tb": {
+"src": NaN,
+"cal": 0.6712972570228176
+},
+"iot_23::robustz|-|2026|tb": {
+"src": NaN,
+"cal": 3.176390293965795
+},
+"iot_23::kernel|cic_ids2017|11|src": {
+"src": 0.6904827349154586,
+"cal": 0.300789326781569
+},
+"iot_23::kernel|cic_ids2017|11|aug": {
+"src": NaN,
+"cal": 0.023032993350247426
+},
+"iot_23::kernel|cse_cic_ids2018|11|src": {
+"src": 0.009019794036162198,
+"cal": 0.5353923822191949
+},
+"iot_23::kernel|cse_cic_ids2018|11|aug": {
+"src": NaN,
+"cal": 0.017908402278400456
+},
+"iot_23::iforest|-|11|tb": {
+"src": NaN,
+"cal": 0.6709506815469468
+},
+"iot_23::robustz|-|11|tb": {
+"src": NaN,
+"cal": 3.161597777680357
+},
+"iot_23::kernel|cic_ids2017|21|src": {
+"src": 0.6799411585344256,
+"cal": 0.9783775391218127
+},
+"iot_23::kernel|cic_ids2017|21|aug": {
+"src": NaN,
+"cal": 0.042137841259029994
+},
+"iot_23::kernel|cse_cic_ids2018|21|src": {
+"src": 0.00804565394681013,
+"cal": 0.3474210842479487
+},
+"iot_23::kernel|cse_cic_ids2018|21|aug": {
+"src": NaN,
+"cal": 0.027548557845370695
+},
+"iot_23::iforest|-|21|tb": {
+"src": NaN,
+"cal": 0.6770047970528219
+},
+"iot_23::robustz|-|21|tb": {
+"src": NaN,
+"cal": 3.1903286116339142
+},
+"iot_23::kernel|cic_ids2017|31|src": {
+"src": 0.6868024478177313,
+"cal": 0.6981549853403356
+},
+"iot_23::kernel|cic_ids2017|31|aug": {
+"src": NaN,
+"cal": 0.023417494980854853
+},
+"iot_23::kernel|cse_cic_ids2018|31|src": {
+"src": 0.00987149816095736,
+"cal": 0.3265730205648638
+},
+"iot_23::kernel|cse_cic_ids2018|31|aug": {
+"src": NaN,
+"cal": 0.016017236728121408
+},
+"iot_23::iforest|-|31|tb": {
+"src": NaN,
+"cal": 0.6718572474324994
+},
+"iot_23::robustz|-|31|tb": {
+"src": NaN,
+"cal": 3.167314048989681
+},
+"iot_23::kernel|cic_ids2017|99|src": {
+"src": 0.6797439316582964,
+"cal": 0.40764960853678245
+},
+"iot_23::kernel|cic_ids2017|99|aug": {
+"src": NaN,
+"cal": 0.01831093039194382
+},
+"iot_23::kernel|cse_cic_ids2018|99|src": {
+"src": 0.011312518969566162,
+"cal": 0.46596216289711917
+},
+"iot_23::kernel|cse_cic_ids2018|99|aug": {
+"src": NaN,
+"cal": 0.021653573623665434
+},
+"iot_23::iforest|-|99|tb": {
+"src": NaN,
+"cal": 0.6635470589388157
+},
+"iot_23::robustz|-|99|tb": {
+"src": NaN,
+"cal": 3.1714941058429704
+},
+"iot_23::kernel|cic_ids2017|2024|src": {
+"src": 0.6891317229604572,
+"cal": 0.4960349811104534
+},
+"iot_23::kernel|cic_ids2017|2024|aug": {
+"src": NaN,
+"cal": 0.019858547526321962
+},
+"iot_23::kernel|cse_cic_ids2018|2024|src": {
+"src": 0.008828215049160024,
+"cal": 0.296490099405777
+},
+"iot_23::kernel|cse_cic_ids2018|2024|aug": {
+"src": NaN,
+"cal": 0.022870099355773534
+},
+"iot_23::iforest|-|2024|tb": {
+"src": NaN,
+"cal": 0.6757763568995913
+},
+"iot_23::robustz|-|2024|tb": {
+"src": NaN,
+"cal": 3.1736628503746007
+}
+}

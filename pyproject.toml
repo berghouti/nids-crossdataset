@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nids-crossdataset"
+version = "1.0.0"
+description = "Cross-dataset evaluation of kernel-equivalent early-packet intrusion detection features"
+requires-python = ">=3.11,<3.14"
+license = { text = "Apache-2.0" }
+dependencies = ["pyyaml>=6.0", "numpy>=2.0", "pandas>=2.2", "pyarrow>=18.0"]
+
+[project.optional-dependencies]
+# Experiments (run on Kaggle) and the analysis scripts under docs/research.
+research = ["scikit-learn>=1.6", "lightgbm>=4.6", "scipy>=1.14", "matplotlib>=3.9"]
+dev = ["pytest>=8.3", "ruff>=0.8"]
+
+[tool.setuptools.packages.find]
+include = ["nids*"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

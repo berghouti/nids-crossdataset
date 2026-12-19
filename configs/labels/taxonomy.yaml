@@ -1,0 +1,199 @@
+# Unified label taxonomy for all datasets (consumed by nids/datasets/taxonomy.py).
+#
+# Matching: a raw label is normalised (lower-case, every non [a-z0-9] character -> space, spaces
+# collapsed; e.g. "Web Attack – Brute Force" -> "web attack brute force"). Then, for the dataset:
+#   1. `exact` lookup on the normalised string,
+#   2. ordered `contains` rules (first rule whose ALL tokens occur as whole words wins),
+#   3. the same two steps in `default`,
+#   4. otherwise -> `unknown` (excluded from training/evaluation; never assumed benign).
+# Labels containing the word "attempted" (Distrinet / CNS2022 relabelling: attack traffic that did not
+# have attack behaviour) follow `attempted_policy`.
+#
+# Mapping decisions marked "PROJECT CHOICE" are ours (not from the dataset authors) and must be cited as
+# such in model cards. Raw label strings marked UNVERIFIED were not checked against the real files yet;
+# notebook 04 prints every raw label that falls through to `unknown` so the map can be completed.
+version: 1
+
+categories:
+  benign: normal traffic
+  dos: single-source denial of service (Hulk, GoldenEye, Slowloris, SlowHTTPTest, floods from one host)
+  ddos: distributed / reflection-amplification denial of service
+  portscan: port / host scanning and reconnaissance
+  bruteforce: credential brute force / password guessing (FTP, SSH, web login, telnet)
+  botnet_c2: botnet command-and-control, heartbeats, backdoor channels
+  web_attack: application-layer web attacks (XSS, SQL injection, web brute force pages)
+  infiltration: post-compromise internal activity from an infiltrated host
+  exploit: exploitation of a vulnerability (Heartbleed, shellcode, exploits, fuzzers)
+  malware_other: malware activity not covered above (worms, downloads of malware, unknown malicious)
+  unknown: unlabelled / unmatched / ambiguous (excluded)
+
+# What to do with "... - Attempted" labels: unknown (default, excluded) | category | benign
+attempted_policy: unknown
+
+datasets:
+  default:
+    exact:
+      benign: benign
+      normal: benign
+      background: unknown
+      "0": benign
+    contains:
+      - [[ddos], ddos]
+      - [[drdos], ddos]
+      - [[dos], dos]
+      - [[portscan], portscan]
+      - [[port, scan], portscan]
+      - [[scan], portscan]
+      - [[reconnaissance], portscan]
+      - [[brute], bruteforce]
+      - [[bruteforce], bruteforce]
+      - [[patator], bruteforce]
+      - [[password], bruteforce]
+      - [[xss], web_attack]
+      - [[sql], web_attack]
+      - [[injection], web_attack]
+      - [[web], web_attack]
+      - [[bot], botnet_c2]
+      - [[botnet], botnet_c2]
+      - [[c, c], botnet_c2]
+      - [[cc], botnet_c2]
+      - [[backdoor], botnet_c2]
+      - [[backdoors], botnet_c2]
+      - [[infiltration], infiltration]
+      - [[infilteration], infiltration]
+      - [[heartbleed], exploit]
+      - [[exploit], exploit]
+      - [[exploits], exploit]
+      - [[shellcode], exploit]
+      - [[worm], malware_other]
+      - [[worms], malware_other]
+      - [[malware], malware_other]
+      - [[malicious], malware_other]
+
+  cic_ids2017:
+    exact:
+      benign: benign
+      ftp patator: bruteforce
+      ssh patator: bruteforce
+      dos slowloris: dos
+      dos slowhttptest: dos
+      dos hulk: dos
+      dos goldeneye: dos
+      heartbleed: exploit
+      web attack brute force: web_attack  # PROJECT CHOICE: HTTP login brute force is a web attack here
+      web attack xss: web_attack
+      web attack sql injection: web_attack
+      infiltration: infiltration
+      bot: botnet_c2
+      portscan: portscan
+      ddos: ddos
+      infiltration portscan: infiltration  # Distrinet label (UNVERIFIED exact string)
+      botnet: botnet_c2  # Distrinet label (UNVERIFIED exact string)
+    contains: []
+
+  distrinet_cic_ids2017:
+    inherit: cic_ids2017
+
+  cse_cic_ids2018:
+    exact:
+      benign: benign
+      ftp bruteforce: bruteforce
+      ssh bruteforce: bruteforce
+      dos attacks goldeneye: dos
+      dos attacks slowloris: dos
+      dos attacks slowhttptest: dos
+      dos attacks hulk: dos
+      ddos attacks loic http: ddos
+      ddos attack loic udp: ddos
+      ddos attack hoic: ddos
+      brute force web: web_attack  # PROJECT CHOICE (consistent with cic_ids2017)
+      brute force xss: web_attack
+      sql injection: web_attack
+      infilteration: infiltration  # sic, original spelling
+      infiltration: infiltration
+      bot: botnet_c2
+    contains: []
+
+  cic_ddos2019:
+    exact:
+      benign: benign
+      portmap: ddos  # reflection attack, not a scan
+    contains:
+      - [[drdos], ddos]
+      - [[syn], ddos]
+      - [[tftp], ddos]
+      - [[udp], ddos]
+      - [[udplag], ddos]
+      - [[ldap], ddos]
+      - [[mssql], ddos]
+      - [[netbios], ddos]
+      - [[ntp], ddos]
+      - [[snmp], ddos]
+      - [[ssdp], ddos]
+      - [[dns], ddos]
+      - [[webddos], ddos]
+
+  edge_iiotset:
+    # Raw label = attack capture file name (e.g. "MITM (ARP spoofing + DNS) Attack"); see nids/datasets/edge_iiotset.py.
+    # File names verified from the Kaggle copy on 2026-11-19 (4 of 14 seen); contains-rules cover the other variants.
+    exact:
+      normal: benign
+    contains:
+      - [[ddos], ddos]
+      - [[port, scanning], portscan]
+      - [[fingerprinting], portscan]
+      - [[vulnerability], portscan]  # PROJECT CHOICE: vulnerability scanner = reconnaissance
+      - [[password], bruteforce]
+      - [[sql], web_attack]
+      - [[xss], web_attack]
+      - [[uploading], web_attack]  # PROJECT CHOICE: malicious file upload through the web application
+      - [[backdoor], botnet_c2]
+      - [[ransomware], malware_other]
+      - [[mitm], infiltration]  # PROJECT CHOICE: on-LAN ARP spoofing / DNS hijack by an internal attacker
+
+  unsw_nb15:
+    # attack_cat values (with and without trailing 's'); GT "Attack category" uses the same names.
+    exact:
+      "": benign
+      normal: benign
+      dos: dos
+      exploits: exploit
+      exploit: exploit
+      fuzzers: exploit  # PROJECT CHOICE: malformed-input attacks against services
+      generic: exploit  # PROJECT CHOICE: "Generic" = attacks against block ciphers / generic techniques
+      reconnaissance: portscan
+      analysis: portscan  # PROJECT CHOICE: port scans, spam, HTML file penetration
+      backdoor: botnet_c2
+      backdoors: botnet_c2
+      shellcode: exploit
+      worms: malware_other
+    contains: []
+
+  iot_23:
+    # raw label = detailed-label when not "-", else label (see nids/datasets/zeek.py)
+    exact:
+      benign: benign
+      malicious: malware_other
+      partofahorizontalportscan: portscan
+      partofahorizontalportscan attack: portscan
+      c c: botnet_c2
+      c c heartbeat: botnet_c2
+      c c filedownload: botnet_c2
+      c c heartbeat filedownload: botnet_c2
+      c c heartbeat attack: botnet_c2
+      c c partofahorizontalportscan: botnet_c2
+      c c torii: botnet_c2
+      c c mirai: botnet_c2
+      ddos: ddos
+      attack: exploit  # PROJECT CHOICE: IoT-23 "Attack" = exploitation attempts against services
+      filedownload: malware_other
+      okiru: malware_other
+      okiru attack: exploit
+      torii: malware_other
+    contains: []
+
+  ctu_13:
+    contains:
+      - [[background], unknown]
+      - [[normal], benign]
+      - [[botnet], botnet_c2]

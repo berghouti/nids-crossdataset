@@ -1,0 +1,8 @@
+early_w1 ftt seed 123: cross ROC-AUC all 0.569 (1014s)
+early_w1 ftt seed 2026: cross ROC-AUC all 0.537 (1067s)
+early_w1 ftt seed 11: cross ROC-AUC all 0.714 (1037s)
+early_w1 ftt seed 21: cross ROC-AUC all 0.557 (997s)
+early_w1 ftt seed 31: cross ROC-AUC all 0.503 (981s)
+early_w1 ftt seed 99: cross ROC-AUC all 0.587 (985s)
+early_w1 ftt seed 2024: cross ROC-AUC all 0.588 (968s)
+GPU DONE 0

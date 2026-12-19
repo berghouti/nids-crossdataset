@@ -1,0 +1,9 @@
+{
+ "variant": "add_new",
+ "changes_vs_schedule": {
+  "flows:benign->infiltration": 8238,
+  "early_w1:benign->infiltration": 8237,
+  "early_w5:benign->infiltration": 8237,
+  "early_w10:benign->infiltration": 8237
+ }
+}

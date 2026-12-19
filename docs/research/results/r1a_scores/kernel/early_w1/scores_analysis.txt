@@ -1,0 +1,157 @@
+
+### early_w1: n columns 180
+
+[13]/[14] mean over directions and seeds (baselines: over targets and seeds)
+                 roc_auc  pauc_1pct  recall@0.001  recall@0.005  recall@0.01  recall@0.02  rec_srcthr  fpr_srcthr  rec_calthr  fpr_calthr
+model   variant                                                                                                                          
+iforest tb        0.8189     0.4982        0.0000        0.0002       0.0058       0.2818         NaN         NaN      0.0580      0.0115
+kernel  aug       0.5608     0.5434        0.0829        0.0923       0.1086       0.1327         NaN         NaN      0.1697      0.0775
+        src       0.6571     0.5364        0.0485        0.0831       0.1275       0.1418       0.108      0.0616      0.1514      0.0217
+robustz tb        0.7757     0.6309        0.2342        0.2477       0.3401       0.3402         NaN         NaN      0.2845      0.0103
+
+per direction (mean over seeds)
+                               roc_auc  pauc_1pct  recall@0.001  recall@0.01  rec_calthr  fpr_calthr
+target source model   variant                                                                       
+C      -      iforest tb        0.7983     0.4975        0.0000       0.0000      0.0000      0.0099
+              robustz tb        0.7335     0.4981        0.0000       0.0022      0.0022      0.0116
+       I      kernel  aug       0.6459     0.5655        0.0976       0.1835      0.2934      0.0585
+                      src       0.6936     0.5409        0.0123       0.1520      0.1918      0.0351
+       S      kernel  aug       0.6108     0.5052        0.0014       0.0329      0.0752      0.0219
+                      src       0.6231     0.5061        0.0031       0.0347      0.1190      0.0339
+I      -      iforest tb        0.8294     0.4994        0.0000       0.0160      0.1697      0.0132
+              robustz tb        0.8596     0.8566        0.7025       0.7220      0.7220      0.0087
+       C      kernel  aug       0.2248     0.5107        0.0189       0.0286      0.0286      0.0091
+                      src       0.6533     0.5041        0.0135       0.0135      0.0135      0.0181
+       S      kernel  aug       0.4443     0.4976        0.0000       0.0008      0.0016      0.0135
+                      src       0.5102     0.4975        0.0000       0.0000      0.0000      0.0070
+S      -      iforest tb        0.8290     0.4977        0.0000       0.0014      0.0042      0.0114
+              robustz tb        0.7342     0.5379        0.0001       0.2961      0.1292      0.0106
+       C      kernel  aug       0.7880     0.5447        0.1002       0.1006      0.1006      0.0416
+                      src       0.7464     0.5265        0.0008       0.0825      0.0828      0.0150
+       I      kernel  aug       0.6511     0.6369        0.2795       0.3050      0.5187      0.3206
+                      src       0.7158     0.6436        0.2611       0.4826      0.5013      0.0208
+
+max achieved FPR at the calibration threshold over (direction, seed): model    variant
+iforest  tb         0.0156
+kernel   aug        1.0000
+         src        0.1286
+robustz  tb         0.0253
+
+[A] family-restricted ROC-AUC (family vs all benign), mean over seeds
+                                      n                                                        auc                                             
+family                        botnet_c2 bruteforce     ddos      dos portscan web_attack botnet_c2 bruteforce   ddos    dos portscan web_attack
+model   variant source target                                                                                                                  
+iforest tb      -      C          185.0     1738.0  15747.0   6287.0  37550.0        NaN     0.860      0.863  0.606  0.734    0.887        NaN
+                       I         1372.0        NaN  37541.0      NaN   9204.0        NaN     0.730        NaN  0.973    NaN    0.436        NaN
+                       S        35732.0    23550.0  37706.0  10404.0      NaN       72.0     0.532      0.983  0.927  0.983      NaN      0.866
+kernel  aug     C      I         1372.0        NaN  37541.0      NaN   9204.0        NaN     0.961        NaN  0.030    NaN    0.770        NaN
+                       S        35732.0    23550.0  37706.0  10404.0      NaN       72.0     0.862      0.931  0.523  0.931      NaN      0.871
+                I      C          185.0     1738.0  15747.0   6287.0  37550.0        NaN     0.294      0.996  0.505  0.929    0.643        NaN
+                       S        35732.0    23550.0  37706.0  10404.0      NaN       72.0     0.497      1.000  0.538  1.000      NaN      0.501
+                S      C          185.0     1738.0  15747.0   6287.0  37550.0        NaN     0.905      0.489  0.449  0.405    0.718        NaN
+                       I         1372.0        NaN  37541.0      NaN   9204.0        NaN     0.755        NaN  0.410    NaN    0.507        NaN
+        src     C      I         1372.0        NaN  37541.0      NaN   9204.0        NaN     0.899        NaN  0.681    NaN    0.622        NaN
+                       S        35732.0    23550.0  37706.0  10404.0      NaN       72.0     0.967      0.899  0.329  0.899      NaN      0.852
+                I      C          185.0     1738.0  15747.0   6287.0  37550.0        NaN     0.544      0.993  0.467  0.927    0.736        NaN
+                       S        35732.0    23550.0  37706.0  10404.0      NaN       72.0     0.982      1.000  0.165  0.986      NaN      0.834
+                S      C          185.0     1738.0  15747.0   6287.0  37550.0        NaN     0.920      0.759  0.369  0.824    0.688        NaN
+                       I         1372.0        NaN  37541.0      NaN   9204.0        NaN     0.380        NaN  0.450    NaN    0.688        NaN
+robustz tb      -      C          185.0     1738.0  15747.0   6287.0  37550.0        NaN     0.439      0.910  0.373  0.813    0.865        NaN
+                       I         1372.0        NaN  37541.0      NaN   9204.0        NaN     0.618        NaN  0.997    NaN    0.449        NaN
+                       S        35732.0    23550.0  37706.0  10404.0      NaN       72.0     0.580      0.992  0.580  0.974      NaN      0.212
+
+[C] seed ensembles (mean of score columns; subsets in run order, no selection on test)
+target source   model variant  members  n_subsets  auc_mean  auc_min  auc_max
+     C      S  kernel     src        1         10    0.6231   0.5963   0.6283
+     C      S  kernel     src        3          3    0.6183   0.6014   0.6269
+     C      S  kernel     src        5          2    0.6133   0.6000   0.6266
+     C      S  kernel     src       10          1    0.6003   0.6003   0.6003
+     C      S  kernel     aug        1         10    0.6108   0.5831   0.6175
+     C      S  kernel     aug        3          3    0.6066   0.5871   0.6171
+     C      S  kernel     aug        5          2    0.6090   0.6046   0.6134
+     C      S  kernel     aug       10          1    0.6046   0.6046   0.6046
+     C      I  kernel     src        1         10    0.6936   0.5370   0.7392
+     C      I  kernel     src        3          3    0.7085   0.6725   0.7278
+     C      I  kernel     src        5          2    0.6992   0.6710   0.7275
+     C      I  kernel     src       10          1    0.7269   0.7269   0.7269
+     C      I  kernel     aug        1         10    0.6459   0.5834   0.6933
+     C      I  kernel     aug        3          3    0.6494   0.6032   0.6751
+     C      I  kernel     aug        5          2    0.6374   0.5987   0.6760
+     C      I  kernel     aug       10          1    0.6013   0.6013   0.6013
+     C      - iforest      tb        1         10    0.7983   0.7943   0.8014
+     C      - iforest      tb        3          3    0.7985   0.7978   0.7992
+     C      - iforest      tb        5          2    0.7984   0.7980   0.7989
+     C      - iforest      tb       10          1    0.7984   0.7984   0.7984
+     C      - robustz      tb        1         10    0.7335   0.7335   0.7335
+     C      - robustz      tb        3          3    0.7335   0.7335   0.7335
+     C      - robustz      tb        5          2    0.7335   0.7335   0.7335
+     C      - robustz      tb       10          1    0.7335   0.7335   0.7335
+     S      C  kernel     src        1         10    0.7464   0.7167   0.7599
+     S      C  kernel     src        3          3    0.7452   0.7171   0.7594
+     S      C  kernel     src        5          2    0.7590   0.7585   0.7594
+     S      C  kernel     src       10          1    0.7593   0.7593   0.7593
+     S      C  kernel     aug        1         10    0.7880   0.6161   0.8704
+     S      C  kernel     aug        3          3    0.7827   0.6517   0.8617
+     S      C  kernel     aug        5          2    0.8481   0.8346   0.8616
+     S      C  kernel     aug       10          1    0.8347   0.8347   0.8347
+     S      I  kernel     src        1         10    0.7158   0.5700   0.7775
+     S      I  kernel     src        3          3    0.7266   0.6946   0.7700
+     S      I  kernel     src        5          2    0.7116   0.7102   0.7130
+     S      I  kernel     src       10          1    0.7106   0.7106   0.7106
+     S      I  kernel     aug        1         10    0.6511   0.5168   0.7341
+     S      I  kernel     aug        3          3    0.6178   0.5443   0.6679
+     S      I  kernel     aug        5          2    0.6547   0.6415   0.6679
+     S      I  kernel     aug       10          1    0.6690   0.6690   0.6690
+     S      - iforest      tb        1         10    0.8290   0.8015   0.8704
+     S      - iforest      tb        3          3    0.8211   0.8208   0.8215
+     S      - iforest      tb        5          2    0.8211   0.8209   0.8212
+     S      - iforest      tb       10          1    0.8210   0.8210   0.8210
+     S      - robustz      tb        1         10    0.7342   0.7342   0.7342
+     S      - robustz      tb        3          3    0.7342   0.7342   0.7342
+     S      - robustz      tb        5          2    0.7342   0.7342   0.7342
+     S      - robustz      tb       10          1    0.7342   0.7342   0.7342
+     I      C  kernel     src        1         10    0.6533   0.5595   0.7584
+     I      C  kernel     src        3          3    0.6612   0.5736   0.7633
+     I      C  kernel     src        5          2    0.7393   0.6917   0.7870
+     I      C  kernel     src       10          1    0.7854   0.7854   0.7854
+     I      C  kernel     aug        1         10    0.2248   0.2079   0.2766
+     I      C  kernel     aug        3          3    0.2142   0.2086   0.2198
+     I      C  kernel     aug        5          2    0.2096   0.2089   0.2104
+     I      C  kernel     aug       10          1    0.2097   0.2097   0.2097
+     I      S  kernel     src        1         10    0.5102   0.4403   0.5778
+     I      S  kernel     src        3          3    0.5097   0.4961   0.5166
+     I      S  kernel     src        5          2    0.5021   0.4965   0.5077
+     I      S  kernel     src       10          1    0.4995   0.4995   0.4995
+     I      S  kernel     aug        1         10    0.4443   0.4312   0.5018
+     I      S  kernel     aug        3          3    0.4317   0.4312   0.4323
+     I      S  kernel     aug        5          2    0.4340   0.4318   0.4363
+     I      S  kernel     aug       10          1    0.4362   0.4362   0.4362
+     I      - iforest      tb        1         10    0.8294   0.8094   0.8435
+     I      - iforest      tb        3          3    0.8361   0.8318   0.8412
+     I      - iforest      tb        5          2    0.8329   0.8300   0.8358
+     I      - iforest      tb       10          1    0.8340   0.8340   0.8340
+     I      - robustz      tb        1         10    0.8596   0.8586   0.8635
+     I      - robustz      tb        3          3    0.8585   0.8585   0.8586
+     I      - robustz      tb        5          2    0.8585   0.8585   0.8585
+     I      - robustz      tb       10          1    0.8585   0.8585   0.8585
+
+[11] capture-level bootstrap of ROC-AUC (first seed; percentile 95%)
+target source   model variant                          column    auc  boot_lo  boot_hi  capture_groups
+     C      S  kernel     src kernel|cse_cic_ids2018|1337|src 0.6202   0.5274   0.9028               5
+     C      S  kernel     aug kernel|cse_cic_ids2018|1337|aug 0.6127   0.3920   0.6753               5
+     C      I  kernel     src          kernel|iot_23|1337|src 0.7326   0.6513   0.9948               5
+     C      I  kernel     aug          kernel|iot_23|1337|aug 0.6672   0.6081   0.9949               5
+     C      - iforest      tb               iforest|-|1337|tb 0.7987   0.6740   0.8697               5
+     C      - robustz      tb               robustz|-|1337|tb 0.7335   0.6368   0.9198               5
+     S      C  kernel     src     kernel|cic_ids2017|1337|src 0.7592   0.5816   0.9569            4450
+     S      C  kernel     aug     kernel|cic_ids2017|1337|aug 0.8611   0.7904   0.9371            4450
+     S      I  kernel     src          kernel|iot_23|1337|src 0.7123   0.4361   0.9901            4450
+     S      I  kernel     aug          kernel|iot_23|1337|aug 0.7066   0.4217   0.8161            4450
+     S      - iforest      tb               iforest|-|1337|tb 0.8208   0.6261   0.8929            4450
+     S      - robustz      tb               robustz|-|1337|tb 0.7342   0.6170   0.8795            4450
+     I      C  kernel     src     kernel|cic_ids2017|1337|src 0.6137   0.3882   0.8926              19
+     I      C  kernel     aug     kernel|cic_ids2017|1337|aug 0.2124   0.0409   0.8099              19
+     I      S  kernel     src kernel|cse_cic_ids2018|1337|src 0.4883   0.4170   0.7505              19
+     I      S  kernel     aug kernel|cse_cic_ids2018|1337|aug 0.4480   0.3624   0.6223              19
+     I      - iforest      tb               iforest|-|1337|tb 0.8435   0.3720   0.9705              19
+     I      - robustz      tb               robustz|-|1337|tb 0.8635   0.4150   0.9832              19

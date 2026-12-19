@@ -1,0 +1,48 @@
+CUDA: True Tesla T4
+=== smoke mlp (0.01 h)
+early_w5 mlp seed 1: cross ROC-AUC all 0.639 (21s)
+--- smoke mlp: OK
+=== smoke ftt (0.01 h)
+early_w5 ftt seed 1: cross ROC-AUC all 0.697 (20s)
+--- smoke ftt: OK
+=== mlp early_w5 (0.02 h)
+early_w5 mlp seed 1337: cross ROC-AUC all 0.650 (151s)
+early_w5 mlp seed 7: cross ROC-AUC all 0.651 (139s)
+early_w5 mlp seed 42: cross ROC-AUC all 0.631 (135s)
+--- mlp early_w5: OK
+=== ftt early_w5 (0.14 h)
+early_w5 ftt seed 1337: cross ROC-AUC all 0.690 (1129s)
+early_w5 ftt seed 7: cross ROC-AUC all 0.732 (1127s)
+early_w5 ftt seed 42: cross ROC-AUC all 0.776 (1230s)
+--- ftt early_w5: OK
+=== mlp early_w10 (1.11 h)
+early_w10 mlp seed 1337: cross ROC-AUC all 0.608 (136s)
+early_w10 mlp seed 7: cross ROC-AUC all 0.555 (131s)
+early_w10 mlp seed 42: cross ROC-AUC all 0.656 (129s)
+--- mlp early_w10: OK
+=== ftt early_w10 (1.22 h)
+early_w10 ftt seed 1337: cross ROC-AUC all 0.625 (1261s)
+early_w10 ftt seed 7: cross ROC-AUC all 0.773 (1203s)
+early_w10 ftt seed 42: cross ROC-AUC all 0.779 (1103s)
+--- ftt early_w10: OK
+=== mlp early_w1 (2.21 h)
+early_w1 mlp seed 1337: cross ROC-AUC all 0.375 (133s)
+early_w1 mlp seed 7: cross ROC-AUC all 0.398 (145s)
+early_w1 mlp seed 42: cross ROC-AUC all 0.470 (149s)
+--- mlp early_w1: OK
+=== ftt early_w1 (2.33 h)
+early_w1 ftt seed 1337: cross ROC-AUC all 0.712 (964s)
+early_w1 ftt seed 7: cross ROC-AUC all 0.536 (1097s)
+early_w1 ftt seed 42: cross ROC-AUC all 0.503 (1071s)
+--- ftt early_w1: OK
+=== mlp flows (3.21 h)
+flows mlp seed 1337: cross ROC-AUC all 0.508 (147s)
+flows mlp seed 7: cross ROC-AUC all 0.526 (136s)
+flows mlp seed 42: cross ROC-AUC all 0.452 (132s)
+--- mlp flows: OK
+=== ftt flows (3.32 h)
+flows ftt seed 1337: cross ROC-AUC all 0.662 (1824s)
+flows ftt seed 7: cross ROC-AUC all 0.623 (1911s)
+flows ftt seed 42: cross ROC-AUC all 0.650 (1908s)
+--- ftt flows: OK
+GPU DONE

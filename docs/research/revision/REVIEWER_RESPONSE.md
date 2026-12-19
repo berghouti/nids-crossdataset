@@ -1,0 +1,102 @@
+# Response to the reviewer (revision 1)
+
+Each entry: concern → investigation → action → result → location → remaining limitation.
+
+**1. Target benign sample accounting.** We traced `calibrate()`: augmentation and calibration flows are consecutive,
+non-overlapping slices of one shuffled pool of the target's training-period benign flows; the test split is never
+used. IoT-23 has 18,971 such flows in the fixed population, so the "10,000 further" calibration flows were in fact
+8,971 for IoT-23 (all remaining); no overlap or leakage occurred. The text now states the actual size, the code
+asserts disjointness, and all new runs use a common feasible budget (10,000 + 8,000). *Sec. Target-side calibration.*
+Limitation: E8 numbers keep the 8,971 calibration flows for IoT-23.
+
+**2. CSE label verification.** The raw CSE captures were deleted after extraction, so packet-level verification is
+not possible (the checker is implemented and tested). We reframed the approximations as a sensitivity analysis with an
+exact bound: no evaluated attack or benign label changes under the four extremes; 299,278 excluded flows (289,328
+LOIC-HTTP) are ambiguous. The claim that no HTTP request was sent was removed. *Sec. Datasets, Threats.* Limitation:
+residual ambiguity of excluded flows; rule transcription not compared with independent reference CSVs.
+
+**3. Flow identity.** Flow identifiers hash the first packet's timestamp, endpoints and initiator, so equal identifiers
+denote flows starting at the same packet; merged connections have no counterpart and fall outside the fixed population.
+We now define this, give the collision bound (~10⁻³ expected), and separate coverage losses from merging (e.g. 97.7%
+of CSE DoS connections at W≤5) from losses due to the packet count (98.9% of IoT-23 flows at W=5). *Sec. Kernel-
+equivalent extraction; analyses.txt [3].*
+
+**4. Leakage.** Splits are temporal within (capture, label); flows never cross splits; duplicates across hosts and
+derived IoT-23 captures are removed. We disclose that temporal order holds only within labels, that test sets were
+inspected repeatedly, and that E7 importance weighting is transductive. A split manifest is prepared (R0).
+
+**5. Direction dominance.** Confirmed from full-precision outputs: size removal +0.083 = C→I +0.464 and +0.007 for the
+other five directions (I→C −0.131); os_fingerprint at W=5 −0.027 = S→I −0.248 and +0.017 otherwise. No group is
+consistent across all directions. Across seven model families, the direction signs for size are shared by five. The
+ablation and model sections now report direction-level effects (new figure) and no longer call any group a general
+shortcut. *Sec. Shortcut ablation, Other model families.*
+
+**6. Natural-population ablations (E10).** Done (R2, 10 seeds, LightGBM, os_fingerprint/size/timing; baseline
+reproduces E9). The reviewer's concern was justified for size: the full-flow gain from removing sizes falls from
++0.083 to +0.020 (Holm p=0.19), and in the early windows the size effect changes sign (W=1 +0.028, W=10 +0.018, both
+Holm-significant, vs −0.025/−0.010 fixed). The os_fingerprint loss at W=5 (−0.042 vs −0.027) and the timing losses
+at W=5/W=10 replicate. Signs agree in 41 of 60 directions with an effect above 0.02. New paragraph and Table natabl;
+abstract, Discussion and Conclusion revised (size claim qualified as population-specific).
+
+**7. Label correction vs composition.** We agree the correction changes both. Wording changed to "label policy";
+the staged experiment was run (R4, Table labelvar, five seeds). Removing attempted attacks alone lowers the cross mean
+(−0.047 to −0.058 at W=1, W=5 and full flows), adding the new attacks alone raises it (+0.012 to +0.048), and the two
+do not add up to the full correction (at W=5 they cancel while CNS2022 gains +0.036). Either change alone reverses the
+os_fingerprint ablation at W=5 (+0.024 under schedule labels; −0.024 to −0.032 under the others); the size results do
+not depend on the label policy.
+
+**8. Flow termination.** Not run in this revision; the mechanism analysis remains associational and is labelled so.
+
+**9. Ten-seed model comparison.** Done: rf, kernel rf, logistic regression, MLP and FT-Transformer now use the same
+ten seeds as LightGBM (extra trees and FT-Transformer at W=1 were completed to ten seeds in R5). Each family is tested
+against LightGBM paired by seed with Holm correction. No family is significantly better; the random forest is slightly
+lower at W=5 (−0.020, 0/10) and higher on full flows (+0.034, 9/10, Holm p=0.09). With ten seeds the size effect in
+I→C is no longer shared by five of seven families (four of seven; the FT-Transformer gains there), and the abstract
+and Section "Other model families" were corrected accordingly.
+
+**11. Capture-aware uncertainty.** Done for W=5 and full flows (R1a): a capture-level bootstrap (first seed, 1000
+draws) gives 95% intervals for single-direction ROC-AUC of the source LightGBM 0.22–0.62 wide at W=5 (mean 0.39), far
+wider than seed intervals; augmented models are narrower (mean 0.16). CIC has 5 capture days and IoT-23 19 captures;
+CSE's 4,450 per-host files are not independent, so its intervals are optimistic. Reported in Threats; W=1/W=10 (R1b)
+not run.
+
+**12. Statistics.** t-tests and Holm verified; we report that exact permutation inference with ten seeds cannot reach
+Holm-adjusted 0.05 over 28 tests, and that directions are not independent replicates.
+
+**13. Matched FPR.** The abstract's "same FPR" was wrong (1.15% vs 1.29% achieved at W=5); corrected everywhere.
+Recall at 0.1–2% FPR and standardised partial AUC (max FPR 1%) are now reported for W=5 and full flows (R1a),
+labelled as retrospective and kept separate from operational thresholds (source pAUC 0.56/0.57, augmented 0.60/0.66).
+
+**14. Target-benign-only baselines.** Done (R1a; Isolation Forest and robust z on the same 10,000 target benign flows,
+thresholded on the same 8,000; ten seeds). By ROC-AUC alone the Isolation Forest (0.86–0.96) beats every transferred
+model and is within 0.05 of augmentation at W=5. At the calibrated 1% threshold, however, augmented LightGBM detects
+more than both baselines in 9 of 12 direction×representation cases (10/10 seeds, Holm-significant): on CIC the
+baselines detect 0% (partial AUC at chance), on CSE 8–10%, augmentation 26–30% and 48–52%. All three exceptions are on
+IoT-23 (robust z 0.72 vs 0.64/0.49 at W=5, not Holm-significant; Isolation Forest 0.32 vs 0.04 for CIC→IoT full
+flows). The deployment recommendation is now qualified accordingly (new Table baselines, Discussion, Conclusion).
+
+**15. Augmentation budget/contamination.** Done (R3, 5 seeds, W5 and full flows). Large model: 100 target benign
+flows already help (+0.075 ROC-AUC at W5, 5/5); gains grow to 10,000 at W5 and level off from ~2,500 on full flows.
+The kernel-model loss with 10,000 flows is caused by the weight of the added flows: the same flows with total weight
+1,000 perform like 1,000 flows (+0.163 over unweighted at W5). Contaminating the augmentation sample costs little
+ROC-AUC but much recall at the calibrated threshold (0.45 → 0.32 with 0.1%, 0.23 with 1%, 0.14 with 5% at W5), so
+augmentation needs a cleaner capture than recalibration. New Table budget; Discussion updated.
+
+**16. Alert burden.** Added (Fig. burden): at 0.1% hypothetical prevalence, 28–500 false alerts per detected attack.
+
+**17. Coverage.** Added Table coverage: e.g. IoT-23 at W=5, 81% conditional recall but about 1% end-to-end recall.
+
+**18. Pooled training.** Wording corrected; pooled training beats the mean of single sources in 18/24 cases (+0.042),
+the oracle best source in 9/24. *Sec. Pooled training.*
+
+**19. Domain adaptation.** The exact target data used by each method is now stated; "label-free" removed.
+
+**20. Timing equivalence.** The kernel uses `bpf_ktime_get_ns` (truncated ns differences), the extractor µs capture
+timestamps: ≤1 µs difference for identical inputs, but a different clock source in deployment; the paper no longer
+claims full kernel equivalence for timing features.
+
+**21. Kernel performance.** Claims already limited to verifier acceptance and program CPU time; unchanged.
+
+**References.** Pinto et al. and Cantone et al. verified; Verkerken et al. added. *Guida et al. (2026)* verified by the
+authors against the citation published in the cited authors' GitHub repository (same authors, title and venue, TPS
+2026); the bibliography entry was already identical.

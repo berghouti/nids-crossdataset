@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.parquet
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+!docs/research/results/**/*.log

@@ -1,0 +1,50 @@
+# Canonical early-packet feature schema (v1).
+# SINGLE SOURCE OF TRUTH for: kernel/xdp (via generated kernel/headers/early_features.h),
+# nids_features/early.py (Python reference extractor used in Kaggle notebooks), and model metadata.
+#
+# Semantics (shared by kernel and reference implementation):
+#  * A flow is the bidirectional 5-tuple (proto, addrA, portA, addrB, portB). For ICMP/ICMPv6
+#    ports are 0 (type/code are NOT part of the key). Non-TCP/UDP/ICMP IP traffic: ports 0.
+#  * The INITIATOR is the sender of the first packet observed for the flow, EXCEPT a TCP SYN-ACK seen
+#    first (mid-stream / asymmetric capture), whose DESTINATION is the initiator (SEC-06).
+#    "fwd" = initiator→responder.
+#  * Features accumulate over the first W packets of the flow (both directions), W = window
+#    (model metadata `window`, valid 1..20). Classification happens when packet count reaches W,
+#    OR earlier when a TCP FIN or RST is observed (flow terminates before W packets).
+#  * Re-arm (ADR-014/017): idle > idle_timeout, or SYN-without-ACK after FIN/RST, starts a new flow;
+#    a TCP data segment (no SYN/FIN/RST) from the FIN/RST sender re-opens a terminated flow ONCE (SEC-05).
+#    The kernel never re-arms a flow whose verdict is MALICIOUS on SYN/re-open (training cannot see verdicts).
+#  * Packets whose IP length field exceeds the frame, IPv6 packets with IPv4-mapped addresses, and
+#    first fragments whose L4 header is cut are not flow packets (malformed / fragment).
+#  * Packet length = L3 length: IPv4 total length; IPv6 payload length + 40. Never Ethernet length
+#    (avoids padding / VLAN artifacts).
+#  * Times are integer microseconds from a monotonic clock. IATs are measured between consecutive
+#    packets of the flow regardless of direction. With a single packet, iat_min = iat_max = 0.
+#  * TCP-only features are 0 for non-TCP flows.
+#  * All values are unsigned 32-bit integers, saturating at 2^32-1. Trees compare `value <= threshold`.
+#  * Deliberately EXCLUDED: IP addresses, source/initiator port, TTL/hop limit, IP ID — these are
+#    dominated by testbed artifacts in public datasets and generalize poorly (see ADR-007).
+schema_id: early_v1
+version: 1
+max_window: 20
+features:
+  - {index: 0,  name: proto,          desc: "IP protocol number (6 TCP, 17 UDP, 1 ICMP, 58 ICMPv6, ...)"}
+  - {index: 1,  name: resp_port,      desc: "responder's port (taken from the first packet, in whichever direction it travelled); 0 if none"}
+  - {index: 2,  name: fwd_pkts,       desc: "packets initiator->responder within window"}
+  - {index: 3,  name: bwd_pkts,       desc: "packets responder->initiator within window"}
+  - {index: 4,  name: fwd_bytes,      desc: "sum of L3 lengths, fwd"}
+  - {index: 5,  name: bwd_bytes,      desc: "sum of L3 lengths, bwd"}
+  - {index: 6,  name: len_min,        desc: "min L3 length over window"}
+  - {index: 7,  name: len_max,        desc: "max L3 length over window"}
+  - {index: 8,  name: len_first,      desc: "L3 length of the first packet"}
+  - {index: 9,  name: iat_min_us,     desc: "min inter-arrival time (us); 0 if one packet"}
+  - {index: 10, name: iat_max_us,     desc: "max inter-arrival time (us); 0 if one packet"}
+  - {index: 11, name: duration_us,    desc: "time from first to last packet in window (us)"}
+  - {index: 12, name: syn_cnt,        desc: "TCP packets with SYN set"}
+  - {index: 13, name: ack_cnt,        desc: "TCP packets with ACK set"}
+  - {index: 14, name: rst_cnt,        desc: "TCP packets with RST set"}
+  - {index: 15, name: fin_cnt,        desc: "TCP packets with FIN set"}
+  - {index: 16, name: psh_cnt,        desc: "TCP packets with PSH set"}
+  - {index: 17, name: win_init_fwd,   desc: "TCP window field of the first fwd packet in the window (raw, unscaled); 0 if none"}
+  - {index: 18, name: win_init_bwd,   desc: "TCP window field of first bwd packet (raw, unscaled); 0 if none"}
+  - {index: 19, name: flags_first,    desc: "TCP flags byte of the first packet (FIN=1 SYN=2 RST=4 PSH=8 ACK=16 URG=32 ECE=64 CWR=128)"}

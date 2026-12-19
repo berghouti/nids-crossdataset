@@ -1,0 +1,174 @@
+## test sets
+early_w1 {'cic_ids2017': {'n': 202766, 'attack_share': 0.3036}, 'cse_cic_ids2018': {'n': 288601, 'attack_share': 0.4766}, 'iot_23': {'n': 58239, 'attack_share': 0.8835}}
+early_w5 {'cic_ids2017': {'n': 202766, 'attack_share': 0.3036}, 'cse_cic_ids2018': {'n': 288601, 'attack_share': 0.4766}, 'iot_23': {'n': 58239, 'attack_share': 0.8835}}
+early_w10 {'cic_ids2017': {'n': 202766, 'attack_share': 0.3036}, 'cse_cic_ids2018': {'n': 288601, 'attack_share': 0.4766}, 'iot_23': {'n': 58239, 'attack_share': 0.8835}}
+flows {'cic_ids2017': {'n': 202766, 'attack_share': 0.3036}, 'cse_cic_ids2018': {'n': 288601, 'attack_share': 0.4766}, 'iot_23': {'n': 58239, 'attack_share': 0.8835}}
+
+## overview (cross mean over 6 pairs; in-domain mean)
+early_w1 kernel cross 0.709+-0.012 in 0.962+-0.000
+early_w1 lgbm cross 0.691+-0.021 in 0.962+-0.000
+early_w5 kernel cross 0.705+-0.021 in 0.999+-0.000
+early_w5 lgbm cross 0.732+-0.007 in 0.999+-0.000
+early_w10 kernel cross 0.680+-0.025 in 0.998+-0.000
+early_w10 lgbm cross 0.703+-0.015 in 0.999+-0.000
+flows kernel cross 0.606+-0.031 in 0.998+-0.000
+flows lgbm cross 0.635+-0.011 in 0.999+-0.000
+
+## paired differences of cross mean (lgbm)
+early_w5 - early_w10 0.029+-0.012 p 0.0005103472377246932
+early_w5 - early_w1 0.041+-0.022 p 0.0024379838861158885
+early_w10 - flows 0.067+-0.024 p 0.00011910688601210309
+early_w5 - flows 0.096+-0.015 p 1.8969939222417463e-07
+
+## pairs
+lgbm early_w1 C>S 0.779+-0.002 [0.77,0.78] | C>I 0.529+-0.107 [0.36,0.83] | S>C 0.613+-0.030 [0.55,0.68] | S>I 0.833+-0.009 [0.82,0.85] | I>C 0.556+-0.013 [0.52,0.59] | I>S 0.832+-0.018 [0.78,0.86]
+lgbm early_w5 C>S 0.880+-0.008 [0.86,0.90] | C>I 0.893+-0.009 [0.87,0.91] | S>C 0.875+-0.007 [0.86,0.89] | S>I 0.554+-0.028 [0.48,0.60] | I>C 0.725+-0.034 [0.63,0.77] | I>S 0.463+-0.026 [0.40,0.51]
+lgbm early_w10 C>S 0.881+-0.009 [0.86,0.89] | C>I 0.723+-0.072 [0.57,0.82] | S>C 0.678+-0.013 [0.64,0.70] | S>I 0.735+-0.005 [0.73,0.74] | I>C 0.617+-0.036 [0.51,0.69] | I>S 0.580+-0.014 [0.56,0.63]
+lgbm flows C>S 0.891+-0.014 [0.86,0.93] | C>I 0.437+-0.073 [0.29,0.59] | S>C 0.619+-0.033 [0.58,0.73] | S>I 0.783+-0.018 [0.75,0.83] | I>C 0.551+-0.014 [0.52,0.58] | I>S 0.530+-0.027 [0.45,0.57]
+kernel early_w1 C>S 0.797+-0.010 [0.78,0.81] | C>I 0.653+-0.049 [0.56,0.76] | S>C 0.508+-0.018 [0.47,0.56] | S>I 0.797+-0.018 [0.75,0.83] | I>C 0.694+-0.045 [0.54,0.74] | I>S 0.803+-0.018 [0.76,0.84]
+kernel early_w5 C>S 0.802+-0.018 [0.75,0.84] | C>I 0.834+-0.026 [0.76,0.89] | S>C 0.727+-0.026 [0.67,0.78] | S>I 0.636+-0.072 [0.40,0.71] | I>C 0.798+-0.060 [0.56,0.85] | I>S 0.435+-0.033 [0.35,0.50]
+kernel early_w10 C>S 0.804+-0.015 [0.75,0.83] | C>I 0.773+-0.086 [0.47,0.84] | S>C 0.522+-0.066 [0.33,0.61] | S>I 0.737+-0.007 [0.72,0.75] | I>C 0.667+-0.051 [0.47,0.71] | I>S 0.580+-0.030 [0.50,0.63]
+kernel flows C>S 0.804+-0.026 [0.76,0.89] | C>I 0.401+-0.137 [0.21,0.76] | S>C 0.486+-0.072 [0.41,0.75] | S>I 0.789+-0.045 [0.67,0.86] | I>C 0.524+-0.017 [0.48,0.55] | I>S 0.632+-0.040 [0.52,0.68]
+pair-mean range (all models/tables): 0.401 0.893
+pair-mean range lgbm: 0.437 0.893
+largest seed spreads:
+      model      table pair   mean    min    max  spread
+43  kernel      flows   CI  0.401  0.210  0.763   0.552
+1     lgbm   early_w1   CI  0.529  0.356  0.825   0.469
+37  kernel  early_w10   CI  0.773  0.468  0.839   0.371
+44  kernel      flows   SC  0.486  0.411  0.749   0.338
+33  kernel   early_w5   SI  0.636  0.395  0.708   0.313
+19    lgbm      flows   CI  0.437  0.291  0.586   0.295
+
+## kernel W5 in-domain CSE per seed / cross ranges
+S>S in [0.9999, 0.9999, 1.0, 1.0, 1.0, 0.9999, 0.9999, 0.9999, 0.9985, 0.9999]
+S > I 0.395 0.708
+I > S 0.345 0.504
+
+## E2 LODO vs best single source
+early_w5 lgbm C lodo 0.813 sd 0.008 best single 0.875 {'S': np.float64(0.875), 'I': np.float64(0.725)}
+early_w5 lgbm S lodo 0.805 sd 0.012 best single 0.88 {'C': np.float64(0.88), 'I': np.float64(0.463)}
+early_w5 lgbm I lodo 0.698 sd 0.04 best single 0.893 {'C': np.float64(0.893), 'S': np.float64(0.554)}
+early_w10 lgbm C lodo 0.698 sd 0.021 best single 0.678 {'S': np.float64(0.678), 'I': np.float64(0.617)}
+early_w10 lgbm S lodo 0.752 sd 0.026 best single 0.881 {'C': np.float64(0.881), 'I': np.float64(0.58)}
+early_w10 lgbm I lodo 0.372 sd 0.048 best single 0.735 {'C': np.float64(0.723), 'S': np.float64(0.735)}
+flows lgbm C lodo 0.731 sd 0.013 best single 0.619 {'S': np.float64(0.619), 'I': np.float64(0.551)}
+flows lgbm S lodo 0.839 sd 0.019 best single 0.891 {'C': np.float64(0.891), 'I': np.float64(0.53)}
+flows lgbm I lodo 0.535 sd 0.177 best single 0.783 {'C': np.float64(0.437), 'S': np.float64(0.783)}
+LODO below best single source: 18/24
+
+## E5 KS at W5
+{('cic_ids2017|cse_cic_ids2018', 'attack'): 0.264, ('cic_ids2017|cse_cic_ids2018', 'benign'): 0.282, ('cic_ids2017|iot_23', 'attack'): 0.401, ('cic_ids2017|iot_23', 'benign'): 0.571, ('cse_cic_ids2018|iot_23', 'attack'): 0.438, ('cse_cic_ids2018|iot_23', 'benign'): 0.63}
+benign most shifted: {'iat_min_us': 0.74, 'win_init_bwd': 0.67, 'bwd_bytes': 0.66, 'fwd_bytes': 0.66, 'psh_cnt': 0.66} least: {'len_min': 0.28, 'fin_cnt': 0.04, 'proto': 0.04}
+
+## thresholds W5 (recall / fpr)
+lgbm {'C>C': '0.99/0.021', 'C>S': '0.72/0.049', 'C>I': '0.05/0.009', 'S>C': '0.93/0.323', 'S>S': '1.00/0.009', 'S>I': '0.98/0.642', 'I>C': '0.03/0.022', 'I>S': '0.06/0.123', 'I>I': '0.99/0.009'}
+kernel {'C>C': '0.99/0.020', 'C>S': '0.71/0.175', 'C>I': '0.26/0.044', 'S>C': '0.71/0.257', 'S>S': '1.00/0.007', 'S>I': '0.77/0.429', 'I>C': '0.44/0.111', 'I>S': '0.20/0.197', 'I>I': '0.99/0.009'}
+C>I scores: benign 0.021 portscan 0.147
+
+## families W5 lgbm (recall)
+                                 recall_dos  recall_ddos  recall_bruteforce  recall_portscan  recall_botnet_c2  recall_web_attack
+train           test                                                                                                             
+cic_ids2017     cse_cic_ids2018         0.8         0.21               1.00              NaN              0.97               0.05
+                iot_23                  NaN         0.00                NaN             0.12              0.00                NaN
+cse_cic_ids2018 cic_ids2017             1.0         0.98               1.00             0.90              1.00               1.00
+                iot_23                  NaN         1.00                NaN             0.99              0.90                NaN
+iot_23          cic_ids2017             0.0         0.00               0.29             0.04              0.00               0.00
+                cse_cic_ids2018         0.0         0.04               0.19              NaN              0.00               0.01
+
+## E4 / E3 at W5
+     class feature  dataset_balanced_acc    chance
+0   benign     ALL              0.988259  0.333333
+21  attack     ALL              0.999888  0.333333
+     class       feature  dataset_balanced_acc  chance
+25  attack   duration_us                  0.89    0.33
+30  attack    iat_max_us                  0.88    0.33
+31  attack    iat_min_us                  0.86    0.33
+28  attack     fwd_bytes                  0.85    0.33
+41  attack  win_init_fwd                  0.84    0.33
+37  attack     resp_port                  0.80    0.33
+                 cic_ids2017  cse_cic_ids2018  iot_23
+cic_ids2017             1.00             0.77    0.34
+cse_cic_ids2018         0.77             1.00    0.65
+iot_23                  0.34             0.65    1.00
+
+## E6 ablation (lgbm, Holm over 28)
+        table            group         dx        ci        din  pos   n         p    p_holm
+0    early_w1           -flags   -0.03664   0.02487 -1.569e-05    1  10  0.008765    0.1402
+1    early_w1  -os_fingerprint   -0.05106   0.02019  -0.008441    0  10 0.0002868  0.005162
+2    early_w1            -port    -0.0818   0.02209    -0.1012    0  10  1.53e-05 0.0003519
+3    early_w1           -proto -0.0006777   0.01208  1.267e-05    5  10    0.9018         1
+4    early_w1            -size   -0.04863   0.02514  -0.000136    1  10  0.001781   0.03029
+5    early_w1          -timing -5.406e-07 1.321e-06          0    4  10    0.3787         1
+6    early_w1          -volume   0.003564   0.01468  1.445e-05    4  10    0.5961         1
+7    early_w5           -flags  -0.007584   0.01025 -1.383e-05    4  10    0.1284         1
+8    early_w5  -os_fingerprint    0.02711  0.006982  -0.000361   10  10 1.042e-05   0.00025
+9    early_w5            -port    0.03319  0.009329 -0.0004329   10  10 2.111e-05 0.0004645
+10   early_w5           -proto   0.001411  0.007235  4.452e-06    5  10    0.6696         1
+11   early_w5            -size   -0.04311   0.01449  0.0001658    0  10 8.535e-05  0.001707
+12   early_w5          -timing   -0.08197   0.01085  -0.002766    0  10  3.62e-08 1.014e-06
+13   early_w5          -volume    0.00413   0.00843  2.015e-05    6  10    0.2965         1
+14  early_w10           -flags     0.0372   0.01392 -3.761e-05   10  10 0.0001911  0.003632
+15  early_w10  -os_fingerprint    0.06148   0.01161 -0.0005359   10  10 7.815e-07 2.032e-05
+16  early_w10            -port    0.01748   0.01865 -0.0004998    7  10   0.06304    0.9456
+17  early_w10           -proto  0.0003585   0.01215 -6.898e-06    5  10    0.9482         1
+18  early_w10            -size  -0.006378   0.01633  -0.001515    3  10    0.3999         1
+19  early_w10          -timing    -0.1199   0.01893    -0.0014    0  10 1.676e-07 4.526e-06
+20  early_w10          -volume  -0.009752   0.01167 -1.028e-05    3  10   0.09125         1
+21      flows       -direction    0.01438   0.01662 -3.611e-05    8  10   0.08205         1
+22      flows  -os_fingerprint   -0.00522   0.01398 -0.0001603    5  10    0.4203         1
+23      flows            -port    0.01026    0.0134 -0.0003501    7  10    0.1172         1
+24      flows           -proto   0.003228   0.01023 -1.531e-06    4  10    0.4936         1
+25      flows            -size     0.0874   0.01653  1.658e-05   10  10 7.908e-07 2.032e-05
+26      flows          -timing   -0.04105   0.01169  -0.001048    0  10 2.348e-05 0.0004931
+27      flows          -volume     -0.003   0.01189   5.83e-06    5  10    0.5821         1
+early_w1 -flags {'CS': 0.002, 'CI': -0.249, 'SC': 0.033, 'SI': -0.005, 'IC': 0.007, 'IS': -0.008}
+early_w1 -os_fingerprint {'CS': 0.124, 'CI': -0.282, 'SC': -0.062, 'SI': -0.281, 'IC': 0.074, 'IS': 0.121}
+early_w1 -port {'CS': -0.164, 'CI': -0.212, 'SC': -0.165, 'SI': 0.067, 'IC': 0.032, 'IS': -0.049}
+early_w1 -size {'CS': -0.006, 'CI': 0.024, 'SC': -0.053, 'SI': -0.091, 'IC': -0.024, 'IS': -0.142}
+early_w5 -flags {'CS': -0.013, 'CI': 0.011, 'SC': 0.011, 'SI': 0.003, 'IC': -0.073, 'IS': 0.016}
+early_w5 -os_fingerprint {'CS': -0.0, 'CI': 0.037, 'SC': -0.005, 'SI': 0.117, 'IC': 0.044, 'IS': -0.03}
+early_w5 -port {'CS': -0.035, 'CI': 0.038, 'SC': 0.041, 'SI': 0.265, 'IC': -0.022, 'IS': -0.088}
+early_w5 -size {'CS': -0.015, 'CI': -0.254, 'SC': 0.025, 'SI': 0.149, 'IC': -0.225, 'IS': 0.062}
+early_w10 -flags {'CS': -0.003, 'CI': -0.025, 'SC': 0.054, 'SI': 0.107, 'IC': 0.024, 'IS': 0.066}
+early_w10 -os_fingerprint {'CS': -0.01, 'CI': 0.062, 'SC': 0.035, 'SI': 0.144, 'IC': 0.099, 'IS': 0.039}
+early_w10 -port {'CS': 0.012, 'CI': 0.072, 'SC': 0.025, 'SI': 0.189, 'IC': -0.044, 'IS': -0.149}
+early_w10 -size {'CS': -0.023, 'CI': 0.194, 'SC': 0.047, 'SI': -0.115, 'IC': -0.128, 'IS': -0.013}
+flows -direction {'CS': 0.019, 'CI': -0.112, 'SC': 0.097, 'SI': 0.008, 'IC': 0.02, 'IS': 0.054}
+flows -os_fingerprint {'CS': 0.039, 'CI': -0.09, 'SC': -0.011, 'SI': -0.036, 'IC': 0.031, 'IS': 0.036}
+flows -port {'CS': 0.011, 'CI': -0.072, 'SC': 0.054, 'SI': 0.051, 'IC': -0.015, 'IS': 0.033}
+flows -size {'CS': -0.058, 'CI': 0.464, 'SC': 0.172, 'SI': 0.052, 'IC': -0.131, 'IS': 0.025}
+
+## E7 domain adaptation (lgbm, paired change of cross mean)
+early_w1 benign_quantile_norm -0.086+-0.026 0/10
+early_w1 drop_domain_predictive -0.012+-0.023 5/10
+early_w1 importance_weighting -0.052+-0.022 0/10
+early_w5 benign_quantile_norm -0.108+-0.015 0/10
+early_w5 drop_domain_predictive -0.009+-0.008 2/10
+early_w5 importance_weighting -0.009+-0.008 3/10
+early_w10 benign_quantile_norm 0.011+-0.017 7/10
+early_w10 drop_domain_predictive 0.022+-0.016 9/10
+early_w10 importance_weighting 0.001+-0.008 6/10
+flows benign_quantile_norm 0.062+-0.014 10/10
+flows drop_domain_predictive 0.129+-0.016 10/10
+flows importance_weighting 0.006+-0.014 7/10
+
+## RF (5 seeds)
+early_w5 RF cross 0.759+-0.008 in 0.999+-0.000
+  pairs {'CS': 0.861, 'CI': 0.939, 'SC': 0.859, 'SI': 0.754, 'IC': 0.71, 'IS': 0.431}
+  -flags           -0.034+-0.010 din=+0.0002 pos=0/5 p=0.0007
+  -os_fingerprint  0.001+-0.009 din=-0.0002 pos=3/5 p=0.7161
+  -port            0.002+-0.011 din=-0.0002 pos=2/5 p=0.5485
+  -proto           -0.024+-0.006 din=+0.0002 pos=0/5 p=0.0004
+  -size            -0.071+-0.014 din=+0.0004 pos=0/5 p=0.0001
+  -timing          -0.111+-0.013 din=-0.0026 pos=0/5 p=0.0000
+  -volume          -0.026+-0.011 din=+0.0002 pos=0/5 p=0.0027
+early_w10 RF cross 0.728+-0.017 in 0.998+-0.000
+  pairs {'CS': 0.851, 'CI': 0.823, 'SC': 0.731, 'SI': 0.765, 'IC': 0.572, 'IS': 0.624}
+  -flags           0.020+-0.029 din=+0.0005 pos=4/5 p=0.1350
+  -os_fingerprint  0.038+-0.014 din=-0.0001 pos=5/5 p=0.0017
+  -port            -0.005+-0.025 din=-0.0000 pos=2/5 p=0.5953
+  -proto           -0.022+-0.022 din=+0.0005 pos=0/5 p=0.0511
+  -size            -0.037+-0.015 din=-0.0010 pos=0/5 p=0.0021
+  -timing          -0.148+-0.029 din=-0.0009 pos=0/5 p=0.0001
+  -volume          -0.034+-0.025 din=+0.0005 pos=0/5 p=0.0200

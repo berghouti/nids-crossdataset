@@ -1,0 +1,25 @@
+{
+ "variant": "drop_attempted",
+ "changes_vs_schedule": {
+  "flows:ddos->unknown": 289657,
+  "early_w1:ddos->unknown": 289647,
+  "early_w5:ddos->unknown": 289647,
+  "early_w10:ddos->unknown": 289647,
+  "early_w1:bruteforce->unknown": 193360,
+  "early_w5:bruteforce->unknown": 193360,
+  "early_w10:bruteforce->unknown": 193360,
+  "flows:bruteforce->unknown": 193360,
+  "flows:dos->unknown": 115201,
+  "early_w10:dos->unknown": 115038,
+  "early_w1:dos->unknown": 114833,
+  "early_w5:dos->unknown": 114833,
+  "early_w5:botnet_c2->unknown": 262,
+  "early_w10:botnet_c2->unknown": 262,
+  "flows:botnet_c2->unknown": 262,
+  "early_w1:web_attack->unknown": 149,
+  "early_w5:web_attack->unknown": 149,
+  "early_w10:web_attack->unknown": 149,
+  "flows:web_attack->unknown": 149,
+  "early_w1:botnet_c2->unknown": 90
+ }
+}

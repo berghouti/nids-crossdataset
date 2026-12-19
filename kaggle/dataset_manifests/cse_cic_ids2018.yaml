@@ -1,0 +1,50 @@
+# Dataset manifest (research metadata only; no data). 'verified: true' on a Kaggle slug = slug seen in web
+# search on verified_on; content not inspected. UNVERIFIED fields must be confirmed in 02_dataset_acquisition.
+slug: cse_cic_ids2018
+name: CSE-CIC-IDS2018
+publisher: Communications Security Establishment (CSE) + CIC/UNB
+official_url: https://www.unb.ca/cic/datasets/ids-2018.html
+kaggle_slugs:
+- slug: solarmainframe/ids-intrusion-csv
+  verified: true
+- slug: dhoogla/csecicids2018
+  verified: true
+- slug: dhoogla/distrinetcsecicids2018
+  verified: true
+- slug: masjohncook/cse-cic-ids2018-cicflowmeter
+  verified: true
+- slug: bcccdatasets/large-scale-ids-dataset-bccc-cse-cic-ids2018
+  verified: true
+license: CIC terms (UNVERIFIED exact text); hosted on AWS Open Data s3://cse-cic-ids2018 (ca-central-1, no-sign-request)
+size_gb: 220
+formats:
+- PCAP (per host per day)
+- CSV (CICFlowMeter-V3)
+- Windows/Ubuntu event logs
+pcap_available: true
+pcap_size_gb: 477.3  # VERIFIED 2026-11-24 by listing s3://cse-cic-ids2018 (10 day archives, 38.5-59.1 GB each;
+  # Tuesday-20-02-2018 is pcap.rar, the others pcap.zip; ~445 per-host captures per day, mostly WITHOUT a file
+  # extension, classic pcap little-endian; largest single capture seen 4.3 GB). Extraction: colab/cse2018_pcap_extraction.ipynb
+labels: per-flow Label in daily CSVs; most CSVs lack IPs/Flow ID
+attack_categories:
+- FTP/SSH brute force
+- DoS GoldenEye/Slowloris/SlowHTTPTest/Hulk
+- DDoS LOIC-HTTP/LOIC-UDP/HOIC
+- Web brute force/XSS/SQLi
+- Infiltration
+- Botnet
+timestamps: yes (CSV Timestamp); PCAP epoch
+label_mapping: 'Apply CNS2022 (Liu, Engelen et al.) relabelling: attacker IPs + per-day attack time windows on packet-derived
+  flows.'
+limitations:
+- 'Liu et al. 2022 Error Prevalence: orchestration, feature, documentation, labelling errors'
+- Infiltration labels noisy
+- Most CSVs have no IPs -> CSV join impractical
+- ~220 GB packed (450 GB figure UNVERIFIED); day mapping of attacks from memory UNVERIFIED
+- Reported to remain extremely easy to classify (artifacts)
+suitability:
+  early_model: high
+  deep_model: high
+  cross_dataset: high
+verified_on: '2026-11-19'
+notes: Natural 2017->2018 transfer test. Process day by day; start with DoS/DDoS/brute-force days.

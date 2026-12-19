@@ -1,0 +1,321 @@
+====================================================================================================
+[1] Target-benign accounting in E8 (fixed population, 10 seeds) and E9 (natural, 5 seeds)
+                                      used_min  used_max  cal_min  cal_max
+test            method         n_req                                      
+cic_ids2017     augment_benign 1000       1000      1000  10000.0  10000.0
+                               10000     10000     10000  10000.0  10000.0
+                augment_source 1000       1000      1000      NaN      NaN
+                               10000     10000     10000      NaN      NaN
+                benign         100         100       100      NaN      NaN
+                               1000       1000      1000      NaN      NaN
+                               10000     10000     10000      NaN      NaN
+                contaminated   10000     10000     10000      NaN      NaN
+cse_cic_ids2018 augment_benign 1000       1000      1000  10000.0  10000.0
+                               10000     10000     10000  10000.0  10000.0
+                augment_source 1000       1000      1000      NaN      NaN
+                               10000     10000     10000      NaN      NaN
+                benign         100         100       100      NaN      NaN
+                               1000       1000      1000      NaN      NaN
+                               10000     10000     10000      NaN      NaN
+                contaminated   10000     10000     10000      NaN      NaN
+iot_23          augment_benign 1000       1000      1000  10000.0  10000.0
+                               10000     10000     10000   8971.0   8971.0
+                augment_source 1000       1000      1000      NaN      NaN
+                               10000     10000     10000      NaN      NaN
+                benign         100         100       100      NaN      NaN
+                               1000       1000      1000      NaN      NaN
+                               10000     10000     10000      NaN      NaN
+                contaminated   10000     10000     10000      NaN      NaN
+Requested calibration for augment_benign = 10,000 (n_max); 'cal' = flows actually used. Augmentation flows are pool[:n] and calibration flows pool[n:n+10000] of the same shuffled training-period benign pool, hence disjoint by construction; both come from the training split, the test split is never touched.
+natural run:
+                                 used     cal
+test            method                       
+cic_ids2017     augment_benign  10000  1000.0
+                augment_source  10000     NaN
+                benign           1000     NaN
+cse_cic_ids2018 augment_benign  10000  1000.0
+                augment_source  10000     NaN
+                benign           1000     NaN
+iot_23          augment_benign  10000  1000.0
+                augment_source  10000     NaN
+                benign           1000     NaN
+
+====================================================================================================
+[3] Coverage losses relative to full flows (connections): merging vs packet count
+
+cic_ids2017
+                     connections  lost_merging_or_capture_end_W1  lost_W5_vs_W1  lost_W10_vs_W1  fixed_population_share
+benign                   1594212                          0.0080         0.5831          0.6295                  0.3555
+botnet_c2                    738                          0.0000         0.0000          0.0000                  1.0000
+portscan                  159149                          0.0015        -0.0015         -0.0015                  0.9985
+ddos                       95123                          0.3378        -0.0000         -0.3375                  0.6622
+bruteforce                  6953                          0.0000         0.0000          0.0001                  0.9999
+dos                       170283                          0.8472         0.0024         -0.5235                  0.1477
+ALL (excl. unknown)      2026656                          0.0934         0.4588          0.4352                  0.4054
+
+cse_cic_ids2018_cns2022
+                     connections  lost_merging_or_capture_end_W1  lost_W5_vs_W1  lost_W10_vs_W1  fixed_population_share
+benign                  57755963                          0.0072         0.4763          0.4839                  0.5021
+botnet_c2                 142921                          0.0000         0.0000          0.0000                  1.0000
+dos                      1830734                          0.9772         0.0000         -0.9049                  0.0227
+infiltration              570632                          0.0002         0.8443          0.8462                  0.1533
+ddos                     1082613                          0.0001         0.0000          0.0000                  0.9999
+bruteforce                 94197                          0.0000         0.0000          0.0000                  1.0000
+ALL (excl. unknown)     61477343                          0.0359         0.4553          0.4356                  0.4953
+
+iot_23
+                     connections  lost_merging_or_capture_end_W1  lost_W5_vs_W1  lost_W10_vs_W1  fixed_population_share
+benign                   5997749                          0.0001         0.9843          0.9953                  0.0045
+portscan               148623776                          0.0000         0.9874          0.9998                  0.0002
+botnet_c2                  21420                          0.0145         0.5990          0.7301                  0.2555
+malware_other           40881601                          0.0000         0.9999          0.9999                  0.0001
+ddos                    13978142                          0.0000         0.9763          0.9763                  0.0237
+exploit                     8744                          0.0006        -0.0001         -0.0005                  0.9993
+ALL (excl. unknown)    209511432                          0.0000         0.9889          0.9980                  0.0020
+At W=1 every flow record is classifiable, so 1 - W1/connections is the loss from connection merging (re-arm rule) plus connections that end before their first counted packet; W1 - W5 is the additional loss of flows that end with < W packets without FIN/RST (with W-dependent merging as a second-order term: W10 can exceed W1 when FINs inside the window split merged connections, e.g. CSE DoS).
+
+====================================================================================================
+[5] Direction-level effect of removing a feature group (large LightGBM, fixed population, 10 seeds). Effect = E6 - E1, paired by seed and direction.
+    table          group   mean  median  sd_dirs    min   max  dirs+  dirs- most_influential  mean_without_it               by_source               by_target            class
+ early_w1          flags -0.042  -0.004    0.102 -0.249 0.007      2      3              C>I           -0.001 C-0.125 I+0.007 S-0.009 C-0.002 I-0.128 S+0.004    mixed (2+/3-)
+ early_w1 os_fingerprint  0.013   0.033    0.188 -0.282 0.208      3      3              C>I            0.072 C-0.037 I+0.134 S-0.059 C+0.033 I-0.195 S+0.201    mixed (3+/3-)
+ early_w1           port -0.027  -0.064    0.225 -0.236 0.384      2      4              S>I           -0.109 C-0.224 I-0.009 S+0.152 C-0.024 I+0.086 S-0.142 mostly - (2+/4-)
+ early_w1          proto  0.004  -0.001    0.011 -0.005 0.019      2      1              S>I            0.001 C+0.008 I-0.002 S+0.007 C-0.003 I+0.018 S-0.002    mixed (2+/1-)
+ early_w1           size -0.025   0.004    0.088 -0.198 0.040      3      3              I>S            0.009 C+0.006 I-0.111 S+0.030 C+0.007 I+0.022 S-0.105 dominated by I>S
+ early_w1         timing -0.000   0.000    0.000 -0.000 0.000      0      0              I>C            0.000 C+0.000 I-0.000 S+0.000 C-0.000 I+0.000 S+0.000    mixed (0+/0-)
+ early_w1         volume  0.012   0.002    0.024 -0.002 0.059      2      0              S>I            0.003 C-0.000 I+0.009 S+0.028 C+0.000 I+0.029 S+0.008    mixed (2+/0-)
+early_w10          flags  0.011   0.003    0.032 -0.024 0.068      3      1              I>S            0.000 C-0.013 I+0.046 S+0.002 C+0.016 I-0.015 S+0.033    mixed (3+/1-)
+early_w10 os_fingerprint -0.003   0.038    0.123 -0.240 0.099      4      2              S>I            0.044 C+0.022 I+0.081 S-0.113 C+0.056 I-0.089 S+0.023 mostly + (4+/2-)
+early_w10           port -0.022   0.002    0.085 -0.177 0.072      3      2              I>S            0.009 C+0.044 I-0.110 S+0.002 C-0.018 I+0.034 S-0.081 dominated by I>S
+early_w10          proto  0.002   0.002    0.008 -0.008 0.016      1      2              C>I           -0.001 C+0.004 I-0.001 S+0.003 C+0.002 I+0.010 S-0.007    mixed (1+/2-)
+early_w10           size -0.010  -0.019    0.113 -0.128 0.194      2      3              C>I           -0.050 C+0.078 I-0.059 S-0.047 C-0.111 I+0.097 S-0.015    mixed (2+/3-)
+early_w10         timing -0.142  -0.097    0.146 -0.421 0.001      0      5              C>I           -0.086 C-0.264 I-0.120 S-0.042 C-0.076 I-0.253 S-0.097 mostly - (0+/5-)
+early_w10         volume -0.014   0.000    0.037 -0.084 0.013      2      2              C>I           -0.000 C-0.054 I+0.012 S+0.000 C+0.006 I-0.042 S-0.006    mixed (2+/2-)
+ early_w5          flags -0.017  -0.011    0.030 -0.073 0.011      1      4              I>C           -0.006 C-0.002 I-0.048 S-0.002 C-0.040 I+0.007 S-0.019 mostly - (1+/4-)
+ early_w5 os_fingerprint -0.027   0.017    0.112 -0.248 0.044      3      2              S>I            0.017 C+0.017 I+0.007 S-0.106 C+0.040 I-0.105 S-0.017 dominated by S>I
+ early_w5           port -0.018  -0.003    0.057 -0.112 0.038      3      3              I>S            0.001 C-0.006 I-0.067 S+0.020 C-0.003 I+0.031 S-0.081 dominated by I>S
+ early_w5          proto -0.002  -0.001    0.006 -0.012 0.004      0      1              I>S           -0.000 C-0.001 I-0.004 S-0.001 C+0.001 I+0.000 S-0.008    mixed (0+/1-)
+ early_w5           size -0.082  -0.065    0.141 -0.254 0.125      1      5              I>S           -0.124 C-0.132 I-0.050 S-0.065 C-0.142 I-0.163 S+0.058 mostly - (1+/5-)
+ early_w5         timing -0.113  -0.020    0.245 -0.609 0.027      2      3              C>I           -0.014 C-0.302 I-0.020 S-0.018 C-0.055 I-0.300 S+0.016    mixed (2+/3-)
+ early_w5         volume  0.006   0.007    0.015 -0.019 0.025      3      1              C>S            0.010 C+0.003 I+0.010 S+0.003 C+0.006 I+0.017 S-0.007    mixed (3+/1-)
+    flows      direction -0.000   0.006    0.070 -0.112 0.100      3      3              C>I            0.022 C-0.043 I+0.060 S-0.018 C+0.006 I-0.070 S+0.063    mixed (3+/3-)
+    flows os_fingerprint  0.014   0.022    0.065 -0.090 0.097      4      2              C>I            0.035 C-0.016 I+0.064 S-0.005 C+0.022 I-0.056 S+0.078 mostly + (4+/2-)
+    flows           port  0.002   0.002    0.063 -0.072 0.107      3      3              S>I           -0.019 C-0.027 I-0.032 S+0.063 C+0.002 I+0.018 S-0.015    mixed (3+/3-)
+    flows          proto  0.007   0.005    0.007  0.001 0.019      3      0              I>S            0.004 C+0.002 I+0.013 S+0.006 C+0.005 I+0.005 S+0.010    mixed (3+/0-)
+    flows           size  0.083   0.059    0.207 -0.131 0.464      4      2              C>I            0.007 C+0.204 I-0.013 S+0.059 C-0.054 I+0.280 S+0.024 mostly + (4+/2-)
+    flows         timing -0.021  -0.008    0.075 -0.157 0.043      3      3              C>I            0.006 C-0.092 I+0.001 S+0.027 C+0.043 I-0.073 S-0.033 dominated by C>I
+    flows         volume  0.012   0.003    0.052 -0.062 0.087      3      3              I>C           -0.003 C-0.037 I+0.069 S+0.003 C+0.040 I+0.000 S-0.006 dominated by I>C
+(dirs+/dirs-: directions with mean change > +0.005 / < -0.005; 'dominated by X': removing direction X from the mean flips its sign; classification is descriptive, six directions are not six independent networks)
+
+Per direction (mean +- 95% CI over 10 seeds, seeds > 0):
+pair                                     C>I                 C>S                 I>C                 I>S                 S>C                 S>I
+table     group                                                                                                                                 
+early_w1  flags            -0.249+-0.105 (0)   -0.000+-0.001 (5)   +0.007+-0.011 (8)   +0.007+-0.015 (8)   -0.010+-0.040 (4)   -0.007+-0.081 (5)
+          os_fingerprint   -0.282+-0.109 (0)  +0.208+-0.001 (10)   +0.074+-0.025 (9)  +0.193+-0.029 (10)   -0.009+-0.029 (3)   -0.109+-0.079 (1)
+          port             -0.212+-0.121 (2)   -0.236+-0.001 (0)   +0.032+-0.013 (9)   -0.049+-0.034 (1)   -0.080+-0.025 (0)  +0.384+-0.067 (10)
+          proto            +0.016+-0.050 (5)   -0.001+-0.002 (4)   -0.001+-0.010 (6)   -0.004+-0.020 (5)   -0.005+-0.040 (5)   +0.019+-0.053 (6)
+          size             +0.024+-0.108 (7)   -0.011+-0.008 (3)   -0.025+-0.015 (2)   -0.198+-0.082 (1)   +0.040+-0.026 (9)   +0.020+-0.084 (6)
+          timing           +0.000+-0.000 (0)   +0.000+-0.000 (0)   -0.000+-0.000 (1)   +0.000+-0.000 (3)   +0.000+-0.000 (0)   +0.000+-0.000 (1)
+          volume           -0.000+-0.082 (3)   +0.000+-0.001 (4)   +0.003+-0.013 (4)   +0.015+-0.033 (6)   -0.002+-0.036 (5)   +0.059+-0.086 (7)
+early_w10 flags            -0.024+-0.046 (4)   -0.002+-0.013 (4)   +0.024+-0.024 (9)  +0.068+-0.029 (10)   +0.008+-0.005 (8)   -0.005+-0.007 (4)
+          os_fingerprint   +0.062+-0.078 (8)   -0.018+-0.012 (2)  +0.099+-0.029 (10)  +0.064+-0.021 (10)   +0.014+-0.017 (8)   -0.240+-0.051 (0)
+          port             +0.072+-0.069 (7)  +0.015+-0.012 (10)   -0.044+-0.033 (3)   -0.177+-0.032 (0)   +0.008+-0.004 (9)   -0.005+-0.006 (3)
+          proto            +0.016+-0.062 (7)   -0.008+-0.020 (4)   +0.003+-0.026 (5)   -0.005+-0.029 (6)   +0.001+-0.004 (5)   +0.004+-0.006 (7)
+          size            +0.194+-0.074 (10)   -0.038+-0.023 (1)   -0.128+-0.033 (0)   +0.009+-0.019 (6)   -0.094+-0.018 (0)   -0.001+-0.009 (4)
+          timing           -0.421+-0.071 (0)   -0.106+-0.012 (0)   -0.152+-0.043 (0)   -0.088+-0.032 (0)   +0.001+-0.006 (7)   -0.084+-0.013 (0)
+          volume           -0.084+-0.064 (2)   -0.025+-0.025 (2)   +0.011+-0.021 (7)   +0.013+-0.014 (8)   +0.001+-0.004 (6)   -0.001+-0.005 (4)
+early_w5  flags            +0.011+-0.016 (7)   -0.015+-0.013 (2)   -0.073+-0.026 (1)   -0.023+-0.030 (3)   -0.007+-0.004 (2)   +0.003+-0.009 (6)
+          os_fingerprint  +0.037+-0.008 (10)   -0.003+-0.013 (4)   +0.044+-0.029 (9)   -0.030+-0.019 (2)  +0.037+-0.005 (10)   -0.248+-0.045 (0)
+          port            +0.038+-0.009 (10)   -0.050+-0.018 (0)   -0.022+-0.041 (3)   -0.112+-0.021 (0)   +0.016+-0.009 (9)   +0.025+-0.019 (8)
+          proto            +0.002+-0.016 (5)   -0.004+-0.012 (4)   +0.004+-0.030 (3)   -0.012+-0.018 (3)   -0.001+-0.005 (5)   -0.001+-0.012 (6)
+          size             -0.254+-0.040 (0)   -0.009+-0.009 (2)   -0.225+-0.045 (0)  +0.125+-0.043 (10)   -0.059+-0.010 (0)   -0.071+-0.025 (0)
+          timing           -0.609+-0.020 (0)   +0.004+-0.016 (6)   -0.066+-0.040 (1)   +0.027+-0.043 (6)   -0.045+-0.016 (0)   +0.009+-0.025 (6)
+          volume           +0.025+-0.013 (8)   -0.019+-0.008 (0)   +0.016+-0.033 (5)   +0.005+-0.024 (4)   -0.003+-0.004 (3)   +0.010+-0.010 (8)
+flows     direction        -0.112+-0.056 (0)   +0.026+-0.025 (7)   +0.020+-0.029 (6)  +0.100+-0.035 (10)   -0.008+-0.007 (2)   -0.028+-0.011 (0)
+          os_fingerprint   -0.090+-0.056 (1)  +0.059+-0.011 (10)  +0.031+-0.014 (10)  +0.097+-0.024 (10)   +0.013+-0.010 (8)   -0.023+-0.012 (1)
+          port             -0.072+-0.066 (3)   +0.019+-0.014 (8)   -0.015+-0.014 (2)   -0.048+-0.048 (3)   +0.019+-0.007 (9)  +0.107+-0.010 (10)
+          proto            +0.002+-0.056 (3)   +0.001+-0.014 (5)   +0.007+-0.018 (7)   +0.019+-0.046 (6)   +0.004+-0.006 (7)   +0.008+-0.014 (7)
+          size            +0.464+-0.078 (10)   -0.057+-0.015 (0)   -0.131+-0.012 (0)  +0.105+-0.047 (10)   +0.023+-0.018 (8)  +0.095+-0.011 (10)
+          timing           -0.157+-0.075 (0)   -0.028+-0.015 (1)  +0.042+-0.013 (10)   -0.039+-0.040 (2)  +0.043+-0.010 (10)   +0.011+-0.018 (7)
+          volume           -0.012+-0.057 (3)   -0.062+-0.013 (0)  +0.087+-0.023 (10)   +0.050+-0.047 (8)   -0.006+-0.004 (2)   +0.013+-0.017 (9)
+
+====================================================================================================
+[12] Ablation tests: t-test vs exact sign-flip permutation on the per-seed mean over six directions; Holm over the 28 tests
+    table          group    delta  seeds_pos     p_t  p_perm  wilcoxon_p  holm_t  holm_perm
+ early_w1          flags -0.04217          0 0.00541 0.00195     0.00195 0.11363    0.05469
+ early_w1 os_fingerprint  0.01278          6 0.39118 0.38086     0.49219 1.00000    1.00000
+ early_w1           port -0.02681          4 0.05730 0.05469     0.10547 0.85948    0.82031
+ early_w1          proto  0.00407          6 0.60925 0.59180     0.62500 1.00000    1.00000
+ early_w1           size -0.02515          2 0.07020 0.07422     0.08398 0.91261    1.00000
+ early_w1         timing -0.00000          4 0.43589 0.78125     1.00000 1.00000    1.00000
+ early_w1         volume  0.01237          7 0.24708 0.24414     0.16016 1.00000    1.00000
+early_w10          flags  0.01145          7 0.06334 0.07617     0.10547 0.88679    1.00000
+early_w10 os_fingerprint -0.00318          4 0.63180 0.62891     0.76953 1.00000    1.00000
+early_w10           port -0.02180          2 0.02811 0.03906     0.04883 0.50604    0.66406
+early_w10          proto  0.00189          5 0.75433 0.75391     0.76953 1.00000    1.00000
+early_w10           size -0.00957          2 0.21520 0.21484     0.16016 1.00000    1.00000
+early_w10         timing -0.14174          0 0.00000 0.00195     0.00195 0.00000    0.05469
+early_w10         volume -0.01400          3 0.03983 0.04492     0.04883 0.63734    0.71875
+ early_w5          flags -0.01740          1 0.00334 0.00391     0.00391 0.07343    0.08203
+ early_w5 os_fingerprint -0.02726          0 0.00009 0.00195     0.00195 0.00209    0.05469
+ early_w5           port -0.01766          0 0.00073 0.00195     0.00195 0.01683    0.05469
+ early_w5          proto -0.00204          4 0.48696 0.54492     0.55664 1.00000    1.00000
+ early_w5           size -0.08233          0 0.00000 0.00195     0.00195 0.00002    0.05469
+ early_w5         timing -0.11323          0 0.00000 0.00195     0.00195 0.00000    0.05469
+ early_w5         volume  0.00557          5 0.13822 0.14648     0.32227 1.00000    1.00000
+    flows      direction -0.00045          5 0.95197 0.95312     1.00000 1.00000    1.00000
+    flows os_fingerprint  0.01445          7 0.02263 0.02148     0.02734 0.42994    0.40820
+    flows           port  0.00172          5 0.77192 0.77930     0.84570 1.00000    1.00000
+    flows          proto  0.00681          6 0.16000 0.16406     0.19336 1.00000    1.00000
+    flows           size  0.08313         10 0.00000 0.00195     0.00195 0.00001    0.05469
+    flows         timing -0.02126          2 0.01106 0.01172     0.01367 0.22121    0.23438
+    flows         volume  0.01166          7 0.03312 0.03125     0.04883 0.56300    0.56250
+Smallest attainable two-sided sign-flip p with 10 seeds = 2/1024 = 0.00195; with Holm over 28 tests the smallest attainable adjusted p is 28 x 0.00195 = 0.055. Exact permutation inference with ten seeds therefore cannot reach 0.05 after Holm over 28 tests; the t-test p-values rest on approximate normality of 10 paired differences.
+
+====================================================================================================
+[13] Achieved target FPR of the operating points (E8, large model, mean over 6 pairs x 10 seeds), and [16] expected alert burden at hypothetical attack prevalences
+                                recall             fpr        
+                                  mean     max    mean     max
+table     cfg                                                 
+early_w1  augment_benign_10000  0.1521  0.6650  0.0085  0.0237
+          benign_1000           0.1537  0.6773  0.0088  0.0461
+          benign_10000          0.1522  0.6773  0.0084  0.0255
+          source_0              0.0992  0.4142  0.0479  0.2127
+early_w10 augment_benign_10000  0.3896  0.7959  0.0123  0.0202
+          benign_1000           0.2307  0.7994  0.0137  0.0284
+          benign_10000          0.2220  0.7827  0.0132  0.0193
+          source_0              0.3993  1.0000  0.1571  0.6286
+early_w5  augment_benign_10000  0.4631  0.8312  0.0129  0.0223
+          benign_1000           0.1997  0.8228  0.0115  0.0264
+          benign_10000          0.2007  0.8225  0.0110  0.0203
+          source_0              0.4516  0.9991  0.2271  0.9468
+flows     augment_benign_10000  0.3883  0.8340  0.0112  0.0188
+          benign_1000           0.1901  0.6427  0.0115  0.0275
+          benign_10000          0.1932  0.6408  0.0114  0.0203
+          source_0              0.4257  0.9999  0.2380  0.9175
+
+W=5, mean operating point; per million flows; precision = TPR*pi / (TPR*pi + FPR*(1-pi)). Prevalences are hypothetical, not measured.
+                 cfg    TPR    FPR  prevalence   TP_per_M    FP_per_M  missed_per_M  precision  false_alerts_per_detection
+            source_0 0.4516 0.2271      0.0001    45.1635 227119.4261       54.8365     0.0002                   5028.8321
+            source_0 0.4516 0.2271      0.0010   451.6345 226914.9982      548.3655     0.0020                    502.4306
+            source_0 0.4516 0.2271      0.0100  4516.3453 224870.7190     5483.6547     0.0197                     49.7904
+            source_0 0.4516 0.2271      0.0500 22581.7267 215785.0333    27418.2733     0.0947                      9.5557
+         benign_1000 0.1997 0.0115      0.0001    19.9710  11463.2593       80.0290     0.0017                    573.9967
+         benign_1000 0.1997 0.0115      0.0010   199.7095  11452.9413      800.2905     0.0171                     57.3480
+         benign_1000 0.1997 0.0115      0.0100  1997.0951  11349.7617     8002.9049     0.1496                      5.6831
+         benign_1000 0.1997 0.0115      0.0500  9985.4757  10891.1855    40014.5243     0.4783                      1.0907
+augment_benign_10000 0.4631 0.0129      0.0001    46.3051  12905.0385       53.6949     0.0036                    278.6956
+augment_benign_10000 0.4631 0.0129      0.0010   463.0513  12893.4228      536.9487     0.0347                     27.8445
+augment_benign_10000 0.4631 0.0129      0.0100  4630.5132  12777.2659     5369.4868     0.2660                      2.7594
+augment_benign_10000 0.4631 0.0129      0.0500 23152.5660  12261.0127    26847.4340     0.6538                      0.5296
+
+====================================================================================================
+[17] Coverage-adjusted recall on the natural population (large model, 5 seeds). End-to-end recall of family f = eligible share of f's connections x conditional recall on eligible f flows; summed over families weighted by connection counts. Families without a per-family recall column (IoT-23 malware_other, exploit; CSE infiltration) are reported as not estimable.
+target     table operating_point  attack_coverage  end_to_end_recall_estimable  conditional_recall_all_attacks    fpr  estimable_share_of_attacks                        not_estimable
+     C  early_w1          benign           0.5915                       0.0733                          0.1216 0.0248                      1.0000                                     
+     C  early_w1  augment_benign           0.5915                       0.0621                          0.1035 0.0181                      1.0000                                     
+     C  early_w5          benign           0.5911                       0.1159                          0.1924 0.0171                      1.0000                                     
+     C  early_w5  augment_benign           0.5911                       0.2104                          0.3523 0.0191                      1.0000                                     
+     C early_w10          benign           0.8724                       0.0869                          0.0968 0.0166                      1.0000                                     
+     C early_w10  augment_benign           0.8724                       0.1444                          0.1608 0.0160                      1.0000                                     
+     C     flows          benign           1.0000                       0.1236                          0.1259 0.0219                      1.0000                                     
+     C     flows  augment_benign           1.0000                       0.2512                          0.2560 0.0169                      1.0000                                     
+     S  early_w1          benign           0.5192                       0.0000                          0.0971 0.0099                      0.8466                  infiltration(0.57M)
+     S  early_w1  augment_benign           0.5192                       0.0216                          0.2318 0.0062                      0.8466                  infiltration(0.57M)
+     S  early_w5          benign           0.3897                       0.0428                          0.3224 0.0110                      0.8466                  infiltration(0.57M)
+     S  early_w5  augment_benign           0.3897                       0.0763                          0.5106 0.0110                      0.8466                  infiltration(0.57M)
+     S early_w10          benign           0.8346                       0.0391                          0.2318 0.0120                      0.8466                  infiltration(0.57M)
+     S early_w10  augment_benign           0.8346                       0.3366                          0.5208 0.0100                      0.8466                  infiltration(0.57M)
+     S     flows          benign           1.0000                       0.0419                          0.1939 0.0118                      0.8466                  infiltration(0.57M)
+     S     flows  augment_benign           1.0000                       0.2054                          0.3840 0.0099                      0.8466                  infiltration(0.57M)
+     I  early_w1          benign           1.0000                       0.0005                          0.0108 0.0043                      0.7991 malware_other(40.88M) exploit(0.01M)
+     I  early_w1  augment_benign           1.0000                       0.0994                          0.2012 0.0067                      0.7991 malware_other(40.88M) exploit(0.01M)
+     I  early_w5          benign           0.0110                       0.0065                          0.4786 0.0073                      0.7991 malware_other(40.88M) exploit(0.01M)
+     I  early_w5  augment_benign           0.0110                       0.0106                          0.8107 0.0118                      0.7991 malware_other(40.88M) exploit(0.01M)
+     I early_w10          benign           0.0019                       0.0004                          0.1612 0.0105                      0.7991 malware_other(40.88M) exploit(0.01M)
+     I early_w10  augment_benign           0.0019                       0.0013                          0.5056 0.0151                      0.7991 malware_other(40.88M) exploit(0.01M)
+     I     flows          benign           1.0000                       0.0029                          0.0373 0.0085                      0.7991 malware_other(40.88M) exploit(0.01M)
+     I     flows  augment_benign           1.0000                       0.0599                          0.1234 0.0066                      0.7991 malware_other(40.88M) exploit(0.01M)
+Mean over the two sources per target. Conditional recall is per family within the test period; the class-stratified hash sampling is uniform within a class, so it estimates the family's conditional recall among eligible flows. Early-window 'eligible' counts are flow records; connections merged into an earlier flow record are counted as not covered.
+
+====================================================================================================
+[18] Pooled (leave-one-dataset-out) training against deployable baselines (fixed population, 10 seeds, paired by seed)
+
+-- vs mean of single sources (= random source): pooled better in 18/24 (mean delta +0.0421); significantly better 11, significantly worse 4 (Holm over 24)
+    table  model target  pooled    ref   delta  seeds_pos      p  p_holm
+ early_w1 kernel      C  0.6657 0.6622  0.0036          7 0.7001  1.0000
+ early_w1 kernel      S  0.5961 0.7311 -0.1350          0 0.0000  0.0000
+ early_w1 kernel      I  0.4389 0.5858 -0.1469          0 0.0001  0.0006
+ early_w1   lgbm      C  0.6626 0.6563  0.0063          4 0.3910  1.0000
+ early_w1   lgbm      S  0.6140 0.7295 -0.1155          0 0.0000  0.0001
+ early_w1   lgbm      I  0.5334 0.5323  0.0010          5 0.9836  1.0000
+early_w10 kernel      C  0.7995 0.7096  0.0899         10 0.0002  0.0026
+early_w10 kernel      S  0.8671 0.6630  0.2041         10 0.0000  0.0000
+early_w10 kernel      I  0.3469 0.8449 -0.4980          2 0.0005  0.0049
+early_w10   lgbm      C  0.8463 0.7155  0.1308         10 0.0000  0.0000
+early_w10   lgbm      S  0.7173 0.7057  0.0116          7 0.3161  1.0000
+early_w10   lgbm      I  0.8695 0.8171  0.0524          9 0.0817  0.7349
+ early_w5 kernel      C  0.8513 0.8251  0.0262          8 0.1756  1.0000
+ early_w5 kernel      S  0.7018 0.5590  0.1429         10 0.0000  0.0002
+ early_w5 kernel      I  0.8011 0.8474 -0.0463          6 0.4531  1.0000
+ early_w5   lgbm      C  0.8988 0.7936  0.1051         10 0.0000  0.0000
+ early_w5   lgbm      S  0.7308 0.6188  0.1120         10 0.0000  0.0000
+ early_w5   lgbm      I  0.8641 0.8839 -0.0198          3 0.1131  0.7914
+    flows kernel      C  0.8391 0.6237  0.2154         10 0.0000  0.0000
+    flows kernel      S  0.8550 0.6519  0.2031         10 0.0000  0.0001
+    flows kernel      I  0.6642 0.5202  0.1440          6 0.0908  0.7349
+    flows   lgbm      C  0.8022 0.6608  0.1414         10 0.0000  0.0000
+    flows   lgbm      S  0.7989 0.6325  0.1663         10 0.0000  0.0000
+    flows   lgbm      I  0.8339 0.6178  0.2162         10 0.0000  0.0002
+
+-- vs oracle best source (target labels): pooled better in 9/24 (mean delta -0.0471); significantly better 5, significantly worse 8 (Holm over 24)
+    table  model target  pooled    ref   delta  seeds_pos      p  p_holm
+ early_w1 kernel      C  0.6657 0.6936 -0.0279          2 0.1837  0.9532
+ early_w1 kernel      S  0.5961 0.7464 -0.1503          0 0.0000  0.0000
+ early_w1 kernel      I  0.4389 0.6533 -0.2144          0 0.0000  0.0003
+ early_w1   lgbm      C  0.6626 0.7563 -0.0937          0 0.0000  0.0002
+ early_w1   lgbm      S  0.6140 0.7496 -0.1357          0 0.0000  0.0003
+ early_w1   lgbm      I  0.5334 0.5353 -0.0019          4 0.9715  1.0000
+early_w10 kernel      C  0.7995 0.7525  0.0470          7 0.1157  0.8102
+early_w10 kernel      S  0.8671 0.7481  0.1190         10 0.0000  0.0004
+early_w10 kernel      I  0.3469 0.9169 -0.5700          1 0.0002  0.0033
+early_w10   lgbm      C  0.8463 0.8137  0.0326         10 0.0000  0.0004
+early_w10   lgbm      S  0.7173 0.8546 -0.1373          0 0.0000  0.0000
+early_w10   lgbm      I  0.8695 0.9110 -0.0415          1 0.0507  0.4565
+ early_w5 kernel      C  0.8513 0.8522 -0.0009          6 0.9278  1.0000
+ early_w5 kernel      S  0.7018 0.7341 -0.0323          3 0.1589  0.9532
+ early_w5 kernel      I  0.8011 0.8605 -0.0594          5 0.3262  1.0000
+ early_w5   lgbm      C  0.8988 0.8623  0.0365         10 0.0000  0.0000
+ early_w5   lgbm      S  0.7308 0.8261 -0.0953          0 0.0000  0.0000
+ early_w5   lgbm      I  0.8641 0.8928 -0.0287          2 0.0367  0.3670
+    flows kernel      C  0.8391 0.7235  0.1157         10 0.0000  0.0000
+    flows kernel      S  0.8550 0.7840  0.0710          8 0.0101  0.1109
+    flows kernel      I  0.6642 0.6394  0.0248          4 0.7881  1.0000
+    flows   lgbm      C  0.8022 0.7701  0.0321         10 0.0007  0.0087
+    flows   lgbm      S  0.7989 0.8546 -0.0558          1 0.0002  0.0033
+    flows   lgbm      I  0.8339 0.7982  0.0358          7 0.0820  0.6560
+
+====================================================================================================
+[5b] Direction-level effect for the other model families (10 seeds; models_cns2022): removing size (full flows) and os_fingerprint (W5, W10); mean over seeds per direction
+          model     table          group    C>I    C>S    I>C    I>S    S>C    S>I   mean  mean_wo_max_dir  dirs+  dirs-
+      et_kernel early_w10 os_fingerprint  0.134  0.010 -0.033 -0.133  0.115 -0.002  0.015           -0.009      3      2
+            ftt early_w10 os_fingerprint  0.030 -0.019 -0.062  0.018  0.106 -0.146 -0.012            0.015      3      3
+lgbm (10 seeds) early_w10 os_fingerprint  0.062 -0.018  0.099  0.064  0.014 -0.240 -0.003            0.044      4      2
+         logreg early_w10 os_fingerprint  0.002  0.169 -0.149 -0.239  0.066  0.467  0.053           -0.030      3      2
+            mlp early_w10 os_fingerprint  0.008  0.293 -0.056 -0.041  0.044  0.415  0.111            0.050      4      2
+             rf early_w10 os_fingerprint  0.000 -0.013  0.041  0.010  0.001 -0.594 -0.092            0.008      2      2
+      rf_kernel early_w10 os_fingerprint  0.047  0.017  0.120 -0.011  0.021 -0.348 -0.026            0.039      4      2
+      et_kernel  early_w5 os_fingerprint  0.186 -0.034  0.036 -0.129 -0.036  0.154  0.030           -0.002      3      3
+            ftt  early_w5 os_fingerprint  0.056  0.054 -0.026 -0.050  0.044 -0.073  0.001            0.016      3      3
+lgbm (10 seeds)  early_w5 os_fingerprint  0.037 -0.003  0.044 -0.030  0.037 -0.248 -0.027            0.017      3      2
+         logreg  early_w5 os_fingerprint  0.013 -0.000 -0.214 -0.149  0.019  0.471  0.023           -0.066      3      2
+            mlp  early_w5 os_fingerprint -0.004  0.092  0.068 -0.047  0.078 -0.040  0.025            0.011      3      2
+             rf  early_w5 os_fingerprint  0.007  0.010  0.053  0.001  0.005 -0.520 -0.074            0.015      4      1
+      rf_kernel  early_w5 os_fingerprint  0.022  0.011  0.052 -0.051  0.002 -0.362 -0.054            0.007      3      2
+      et_kernel     flows           size -0.002  0.017  0.026 -0.141 -0.000 -0.087 -0.031           -0.009      2      2
+            ftt     flows           size  0.037  0.014  0.169 -0.005  0.057  0.058  0.055            0.032      5      1
+lgbm (10 seeds)     flows           size  0.464 -0.057 -0.131  0.105  0.023  0.095  0.083            0.007      4      2
+         logreg     flows           size -0.017 -0.025 -0.138 -0.008  0.162  0.087  0.010           -0.020      2      4
+            mlp     flows           size  0.088 -0.019  0.003  0.132  0.011  0.655  0.145            0.043      4      1
+             rf     flows           size  0.339  0.044 -0.278  0.282  0.062  0.091  0.090            0.040      5      1
+      rf_kernel     flows           size  0.167  0.032 -0.253  0.125  0.047  0.045  0.027            0.083      5      1

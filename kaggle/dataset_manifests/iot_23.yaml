@@ -1,0 +1,46 @@
+# Dataset manifest (research metadata only; no data). 'verified: true' on a Kaggle slug = slug seen in web
+# search on verified_on; content not inspected. UNVERIFIED fields must be confirmed in 02_dataset_acquisition.
+slug: iot_23
+name: IoT-23 (Aposemat)
+publisher: Stratosphere Laboratory, CTU Prague (Garcia, Parmisano, Erquiaga)
+official_url: https://www.stratosphereips.org/datasets-iot23
+kaggle_slugs:
+- slug: sonalimishra3/iot-2023-dataset-full
+  verified: true
+- slug: surajsooraj26/iot-23
+  verified: true
+- slug: engraqeel/iot23preprocesseddata
+  verified: true
+- slug: astralfate/iot23-dataset
+  verified: true
+license: UNVERIFIED (Stratosphere datasets generally CC BY; check Zenodo record 4743745)
+size_gb: 21
+formats:
+- PCAP
+- Zeek conn.log.labeled
+pcap_available: true
+pcap_size_gb: 21
+labels: label (Benign/Malicious) + detailed-label per Zeek connection
+attack_categories:
+- PartOfAHorizontalPortScan
+- C&C
+- DDoS
+- Attack
+- FileDownload
+- Okiru
+- HeartBeat
+- Torii
+timestamps: yes (Zeek ts = first packet)
+label_mapping: conn.log.labeled ts + id.orig_h/p, id.resp_h/p, proto join on normalised bidirectional 5-tuple.
+limitations:
+- Extreme per-scenario imbalance (scan-dominated)
+- Only 3 benign captures
+- Light version (8.8 GB) has no PCAP
+- Full archive ~20-21.5 GB compressed, larger extracted
+suitability:
+  early_model: high
+  deep_model: medium
+  cross_dataset: high
+verified_on: '2026-11-19'
+notes: 'Files: https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/ ; Zenodo https://zenodo.org/record/4743745. Kaggle
+  full mirror content UNVERIFIED.'

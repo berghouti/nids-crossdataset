@@ -1,0 +1,55 @@
+# Dataset manifest (research metadata only; no data). 'verified: true' on a Kaggle slug = slug seen in web
+# search on verified_on; content not inspected. UNVERIFIED fields must be confirmed in 02_dataset_acquisition.
+slug: unsw_nb15
+name: UNSW-NB15
+publisher: UNSW Canberra (ACCS / Cyber Range Lab), Moustafa & Slay
+official_url: https://research.unsw.edu.au/projects/unsw-nb15-dataset
+kaggle_slugs:
+- slug: dhoogla/unswnb15
+  verified: true
+- slug: alextamboli/unsw-nb15
+  verified: true
+- slug: freshersstaff/unsw-nb15-dataset
+  verified: true
+- slug: programmer3/unsw-nb15-dataset
+  verified: true
+- slug: primus11/unsw-nb15-dataset
+  verified: true
+- slug: harshwardhanbhangale/unsw-complete-dataset
+  verified: true
+- slug: yasserhessein/cic-unsw-nb15-augmented-dataset
+  verified: true
+license: Free for academic research in perpetuity; commercial use requires authors' agreement
+size_gb: 100
+formats:
+- PCAP
+- Argus
+- Bro/Zeek
+- CSV
+pcap_available: true
+pcap_size_gb: 100
+labels: label (0/1) + attack_cat; IXIA ground truth UNSW-NB15_GT.csv; UNSW-NB15_LIST_EVENTS.csv
+attack_categories:
+- Fuzzers
+- Analysis
+- Backdoors
+- DoS
+- Exploits
+- Generic
+- Reconnaissance
+- Shellcode
+- Worms
+timestamps: yes (Stime/Ltime epoch seconds; GT table start/last time)
+label_mapping: Join on 5-tuple (srcip,sport,dstip,dsport,proto) with flow start in [Stime,Ltime] +/- tolerance using GT table;
+  non-GT traffic benign only if label=0 in Argus/Bro CSV, else unknown.
+limitations:
+- Synthetic IXIA PerfectStorm traffic
+- Official train/test partition not temporal
+- TTL-derived CSV features (sttl/dttl/ct_state_ttl) act as shortcuts (UNVERIFIED list)
+- 2,540,044 records in 4 CSVs; class imbalance
+suitability:
+  early_model: high
+  deep_model: high
+  cross_dataset: high
+verified_on: '2026-11-19'
+notes: No Kaggle PCAP mirror; acquire from UNSW in several runs. Split by capture session (Jan vs Feb 2015, UNVERIFIED dates).
