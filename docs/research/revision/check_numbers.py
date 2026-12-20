@@ -223,6 +223,12 @@ assert len(pb) == 72
 checks += [("E13 aug gain excludes zero", "excludes zero in {v} of the 18", excl[isaug].sum(), "{:.0f}"),
            ("E13 ablation effects exclude zero", "only {v} of 54", excl[~isaug].sum(), "{:.0f}")]
 
+# R6d: label policies E (both) and F (40 B extreme), from the R4 script output
+r4txt = (R / "r4_labelvar" / "r4_numbers.txt").read_text().split("# Revision 2 (R6d)")[1]
+ctr = pd.read_fwf(__import__("io").StringIO(r4txt.split("## Contrasts")[1].split("\n\n")[1]))
+emd = ctr[ctr.contrast == "E - D"].delta_cross6.abs().max()
+checks += [("R6d E vs D max |delta|", "equals D's within ${v}$", emd, "{:.3f}")]
+
 for cid, pattern, val, fmt in checks:
     s = fmt.format(val).replace(",", "{,}")
     needle = pattern.format(v=s)

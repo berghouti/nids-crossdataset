@@ -53,5 +53,5 @@ BLOCKED = cannot be run with the available data · INVALIDATED = earlier claim w
 | Cross-population test (E14) | COMPLETED (R6b; 6/8 significant, both signs) | r6b_numbers.txt |
 | Shared-family transfer (E15) | COMPLETED (R6c; gap not closed) | r6c_families/r6c_numbers.txt |
 | Termination-feature ablation (E18) | COMPLETED (R6c; max 0.03, none significant) | r6c_numbers.txt |
-| Label union and 40 B extreme (E17) | PENDING R6d (PC step first) | – |
+| Label union and 40 B extreme (E17) | COMPLETED (R6d; E = D within 0.029, F changes <= 0.016) | r4_labelvar/r4_numbers.txt |
 

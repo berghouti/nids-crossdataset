@@ -14,7 +14,7 @@ Cells are in `KAGGLE_REVISION_NOTEBOOKS.md`. All training runs on Kaggle CPU; no
 | 8 | R6a paired bootstrap (E13) (DONE, received 2026-12-20) | 2 | review 2 | xfixed5 | `r6a_paired.zip` | 6–9 h | CIs for ablation and representation contrasts | scores code of R1 |
 | 9 | R6b chronological split (E11) + cross-population test (E14) (DONE, received 2026-12-20) | 1 | review 2 | xfixed5 + xnatural | `r6b_chrono_pop.zip` | 6–9 h | Threats (iii), natural-population section | – |
 | 10 | R6c shared families (E15) + termination ablation (E18) + coverage families (DONE, received 2026-12-20) | 1/2 | review 2 | xfixed5, then xnatural | `r6c_families.zip`, `r6c_natural.zip` | 5–8 h each | Gap section, evasion paragraph, Table coverage | – |
-| 11 | R6d label variants E (both) and F (40 B) (E17) | 2 | review 2 | PC + xfixed5 + xlabelvar2 | `r6d_labelvar.zip` | 1.5 h PC + 3–5 h | Table labelvar | R4 cells |
+| 11 | R6d label variants E (both) and F (40 B) (E17) (DONE, received 2026-12-20) | 2 | review 2 | PC + xfixed5 + xlabelvar2 | `r6d_labelvar.zip` | 1.5 h PC + 3–5 h | Table labelvar | R4 cells |
 
 Not planned in this revision (reasons in `RESEARCH_AUDIT.md`): fourth dataset (D), timeout sensitivity (E),
 multi-window combination (F), termination-signal ablation (8), extended shift analysis (B), new kernel benchmarks.

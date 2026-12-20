@@ -150,8 +150,12 @@ archived results), DONE (new analysis of archived results), R6 (code ready and t
   cross-dataset mean by at most 0.03; nothing is significant after Holm (16 tests per population). The models do not
   use these counts for transfer; the evasion path concerns flow boundaries. Added to Sec. mechanisms summary. An adversarial replay
   (E25) needs the kernel code and is outside the public repository: DECLINED for this revision.
-- **Label policies may not add up.** Valid. R6d (E17): variant `both` (exactly the union of removals and additions;
-  unit-tested) and the 40 B extreme for the ambiguous CSE flows (variant F). PC step documented.
+- **Label policies may not add up.** Valid. DONE (R6d, E17, 5 seeds). E (exactly the removals of B plus the additions
+  of C) reproduces CNS2022: cross means within 0.029 of D in every representation, none significant (Holm over 16);
+  its gain over A exceeds the sum of the separate gains by +0.023 to +0.037 (5/5 seeds each, n.s. after Holm), so
+  the non-additivity is an interaction, not the unknown→benign changes. F (ambiguous attempted flows as attacks):
+  +0.008 to +0.016 vs D (significant only at W5); os_fingerprint and size conclusions keep their signs. Added to
+  Sec. labels, Table labelvar (columns E, F), Datasets and Threats (ii) (S10).
 - **Reproducibility: internal paths in the text.** FIXED: in-text paths replaced by supplementary files S1–S6, with a
   Data and code availability section pointing to the public repository `berghouti/nids-crossdataset`.
 - **Missing formal definitions, model configurations and an overview figure.** FIXED: Definitions paragraph
@@ -181,7 +185,7 @@ that drives it, timing). Appendix tables no longer float into the references (`\
 | E14 cross-population test | DONE (R6b) | training population matters; S8 |
 | E15 shared families | DONE (R6c) | gap not closed; S7 |
 | E16 capture-disjoint in-domain | DECLINED | cross-dataset tests are already disjoint in network and capture; in-domain numbers are not a main claim |
-| E17 label union / 40 B extreme | R6d | PC step + Kaggle |
+| E17 label union / 40 B extreme | DONE (R6d) | E reproduces D; F leaves conclusions unchanged; S10 |
 | E18 termination ablation | DONE (R6c) | no significant effect; S7 |
 | E19, E20 | DECLINED (future work) | outside the scope of the stated research questions |
 | E21 per-family transfer | DONE descriptively | `analysis_families.csv` of R1a/R1b |

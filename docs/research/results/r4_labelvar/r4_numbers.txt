@@ -113,3 +113,82 @@ early_w10        D CNS2022           size      -0.014 0.015       0/5 +0.193 -0.
     flows        C add_new           size      +0.083 0.015       5/5 +0.445 -0.130 +0.126 -0.060
     flows        D CNS2022 os_fingerprint      +0.009 0.017       3/5 -0.097 +0.019 -0.026 +0.054
     flows        D CNS2022           size      +0.081 0.018       5/5 +0.445 -0.130 +0.094 -0.067
+
+
+# Revision 2 (R6d): E = both, F = 40 B extreme
+
+## CSE test set
+
+    table  policy  cse_test_n  cse_test_attack_share
+ early_w1  E both      272664                  0.446
+ early_w1 F hdr40      272738                  0.446
+ early_w5  E both      272664                  0.446
+ early_w5 F hdr40      272738                  0.446
+early_w10  E both      272664                  0.446
+early_w10 F hdr40      272738                  0.446
+    flows  E both      272664                  0.446
+    flows F hdr40      272738                  0.446
+
+## Mean cross-dataset ROC-AUC
+
+    table  policy       cross6 cse_pairs4 cse_in_domain
+ early_w1  E both 0.668+-0.058      0.732         0.999
+ early_w1 F hdr40 0.653+-0.048      0.710         0.996
+ early_w5  E both 0.774+-0.010      0.748         1.000
+ early_w5 F hdr40 0.788+-0.010      0.769         1.000
+early_w10  E both 0.750+-0.017      0.787         1.000
+early_w10 F hdr40 0.761+-0.019      0.803         1.000
+    flows  E both 0.637+-0.018      0.706         1.000
+    flows F hdr40 0.645+-0.022      0.718         1.000
+
+## Per pair
+
+    table  policy   C>S   C>I   S>C   S>I   I>C   I>S
+ early_w1  E both 0.710 0.523 0.756 0.689 0.556 0.774
+ early_w1 F hdr40 0.750 0.523 0.718 0.560 0.556 0.811
+ early_w5  E both 0.827 0.893 0.869 0.883 0.760 0.412
+ early_w5 F hdr40 0.859 0.893 0.871 0.895 0.760 0.451
+early_w10  E both 0.865 0.728 0.815 0.916 0.624 0.551
+early_w10 F hdr40 0.885 0.728 0.816 0.927 0.624 0.585
+    flows  E both 0.854 0.450 0.768 0.802 0.550 0.400
+    flows F hdr40 0.883 0.450 0.733 0.793 0.550 0.463
+
+## Contrasts, paired by seed (Holm over these 16 tests)
+
+    table              contrast  delta_cross6 seeds_pos            p   p_holm
+ early_w1                 E - A       -0.0227       1/5 2.633787e-02 0.237041
+ early_w1                 E - D        0.0286       4/5 7.291321e-02 0.437479
+ early_w1                 F - D        0.0136       3/5 3.317274e-01 1.000000
+ early_w1 (E-A) - [(B-A)+(C-A)]        0.0231       5/5 4.419431e-02 0.353554
+ early_w5                 E - A        0.0376       5/5 1.367882e-05 0.000205
+ early_w5                 E - D        0.0019       2/5 4.485769e-01 1.000000
+ early_w5                 F - D        0.0161       5/5 1.937092e-03 0.027119
+ early_w5 (E-A) - [(B-A)+(C-A)]        0.0373       5/5 4.434923e-03 0.057654
+early_w10                 E - A        0.0448       5/5 6.224173e-07 0.000010
+early_w10                 E - D       -0.0000       1/5 9.777032e-01 1.000000
+early_w10                 F - D        0.0108       5/5 8.672473e-03 0.104070
+early_w10 (E-A) - [(B-A)+(C-A)]        0.0287       5/5 1.569020e-02 0.156902
+    flows                 E - A       -0.0013       2/5 8.160675e-01 1.000000
+    flows                 E - D       -0.0004       3/5 8.925633e-01 1.000000
+    flows                 F - D        0.0075       4/5 5.667435e-02 0.396720
+    flows (E-A) - [(B-A)+(C-A)]        0.0274       5/5 1.194596e-02 0.131406
+
+## Ablation per policy
+
+    table  policy        removed delta_cross seeds_pos
+ early_w1  E both os_fingerprint      -0.015       3/5
+ early_w1  E both           size      -0.034       1/5
+ early_w1 F hdr40 os_fingerprint      +0.001       3/5
+ early_w1 F hdr40           size      +0.003       4/5
+ early_w5  E both os_fingerprint      -0.026       0/5
+ early_w5  E both           size      -0.101       0/5
+ early_w5 F hdr40 os_fingerprint      -0.022       0/5
+ early_w5 F hdr40           size      -0.094       0/5
+early_w10  E both os_fingerprint      -0.003       3/5
+early_w10  E both           size      -0.023       0/5
+early_w10 F hdr40 os_fingerprint      -0.036       0/5
+early_w10 F hdr40           size      -0.013       2/5
+    flows  E both os_fingerprint      +0.009       3/5
+    flows  E both           size      +0.075       5/5
+    flows F hdr40 os_fingerprint      +0.013       3/5
+    flows F hdr40           size      +0.099       5/5

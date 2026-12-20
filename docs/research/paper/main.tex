@@ -217,7 +217,8 @@ or the other. Because the raw \cse{} captures are no longer available to us, the
 verified packet by packet; we treat them as a sensitivity analysis. Relabelling every flow in the rules' time
 windows ($4.3$\,M) under the four extreme combinations changes \emph{no} attack or benign label. Only flows labelled attempted, which are excluded, are ambiguous
 ($299{,}278$, of which $289{,}328$ are LOIC-HTTP connections whose largest forward packet is 60\,B; the others are
-GoldenEye, Slowloris, Hulk and botnet attempts), and all of them would become attacks only under the 40\,B extreme. The correction turns three schedule-labelled attacks
+GoldenEye, Slowloris, Hulk and botnet attempts), and all of them would become attacks only under the 40\,B extreme;
+relabelling them so does not change our conclusions (policy F, \cref{sec:labels}). The correction turns three schedule-labelled attacks
 into unknown (FTP brute force, $193$\,k flows, whose server never answered; the ``DoS-SlowHTTPTest'' window, $106$\,k
 flows, which contains only failed FTP-Patator traffic; and all $290$\,k DDoS-LOIC-HTTP flows), and adds the internal
 scans of the infiltration scenario ($562$\,k flows) and the reverse direction of the botnet channel ($44$\,k). On our
@@ -1251,9 +1252,17 @@ new attacks alone raises it in every representation ($+0.012$ to $+0.048$, 4--5/
 $W{=}5$ and on full flows). The two parts do not add up to the full correction: at $W{=}5$ they cancel ($-0.047$ and
 $+0.048$) while D gains $+0.036$; at $W{=}10$ they sum to $+0.016$ against $+0.045$; and the jump of
 \cse$\to$\iot{} at $W{=}5$ ($0.55\to0.88$) is reached in part by the additions ($0.78$) and not by the removals
-($0.56$). The effects of the two parts on transfer are therefore non-additive; whether this reflects an interaction
-of removals and additions, or the $8{,}064$ unknown$\to$benign changes that D contains and neither B nor C has, is not
-established by these four policies. The os\_fingerprint conclusion, in contrast, flips with either
+($0.56$). The effects of the two parts on transfer are therefore non-additive. A fifth policy, E, applies exactly the
+removals of B and the additions of C (supplementary file~S10): its \cse{} test set differs from D's by five flows in
+size, and its cross mean equals D's within $0.029$ in every representation (none significant after Holm correction
+over 16 tests), while its gain over A exceeds the sum of the two separate gains in every representation ($+0.023$ to
+$+0.037$, 5/5 seeds each, not significant after correction). The non-additivity is therefore an interaction of
+removals and additions, not an effect of the $8{,}064$ unknown$\to$benign changes that D also contains. A last policy,
+F, labels the $299{,}278$ ambiguous attempted flows as attacks (the 40\,B extreme of \cref{sec:datasets}). Most of them
+(LOIC-HTTP) join the capped DDoS class, so the \cse{} test set hardly changes ($272{,}738$ instead of $272{,}659$ flows); the cross mean
+rises by $0.008$ to $0.016$ against D (significant only at $W{=}5$, 5/5 seeds), and the os\_fingerprint and size
+conclusions keep their signs (removal at $W{=}5$: $-0.022$ and $-0.094$). The ambiguity left by our approximations of
+the correction rules thus does not affect the conclusions. The os\_fingerprint conclusion, in contrast, flips with either
 change: at $W{=}5$ its removal helps under schedule labels ($+0.024$, 5/5) and hurts under B, C and D ($-0.024$ to
 $-0.032$, 0/5 each), in each case through \cse$\to$\iot{} ($+0.11$ under A, $-0.18$ to $-0.27$ under the others);
 the gain at $W{=}10$ ($+0.061$, 5/5) vanishes under B, C and D ($-0.024$ to $+0.017$). Keeping the attempted attacks
@@ -1266,19 +1275,20 @@ in-domain scores, it changes cross-dataset results and which features look like 
 \begin{table}[t]
 \centering\small
 \caption{Separating the two parts of the \cse{} correction (large model, mean over five seeds). A: schedule labels;
-B: A without attempted attacks; C: A plus newly identified attacks; D: CNS2022 rules. Cross mean over the six pairs;
+B: A without attempted attacks; C: A plus newly identified attacks; D: CNS2022 rules; E: B and C together; F: D with
+the ambiguous attempted flows labelled as attacks. Cross mean over the six pairs;
 $\Delta$os: change of the cross mean when os\_fingerprint is removed (seeds with a positive change).}
 \label{tab:labelvar}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lcccccccccc@{}}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcccccccccccc@{}}
 \toprule
- & \multicolumn{4}{c}{Cross mean} & \multicolumn{4}{c}{S$\to$I} & \multicolumn{2}{c}{$\Delta$os, $W{=}5$/$10$} \\
-Repr. & A & B & C & D & A & B & C & D & A & B / C / D \\
+ & \multicolumn{6}{c}{Cross mean} & \multicolumn{4}{c}{S$\to$I} & \multicolumn{2}{c}{$\Delta$os, $W{=}5$/$10$} \\
+Repr. & A & B & C & D & E & F & A & B & C & D & A & B / C / D \\
 \midrule
-$W=1$     & 0.691 & 0.633 & 0.703 & 0.639 & 0.825 & 0.775 & 0.765 & 0.501 & & \\
-$W=5$     & 0.736 & 0.689 & 0.784 & 0.772 & 0.547 & 0.562 & 0.778 & 0.876 & $+0.024$ (5/5) & $-0.031$ / $-0.024$ / $-0.032$ \\
-$W=10$    & 0.705 & 0.704 & 0.722 & 0.750 & 0.734 & 0.850 & 0.673 & 0.908 & $+0.061$ (5/5) & $-0.024$ / $+0.017$ / $-0.009$ \\
-Full flow & 0.639 & 0.591 & 0.658 & 0.638 & 0.784 & 0.732 & 0.788 & 0.802 & & \\
+$W=1$     & 0.691 & 0.633 & 0.703 & 0.639 & 0.668 & 0.653 & 0.825 & 0.775 & 0.765 & 0.501 & & \\
+$W=5$     & 0.736 & 0.689 & 0.784 & 0.772 & 0.774 & 0.788 & 0.547 & 0.562 & 0.778 & 0.876 & $+0.024$ (5/5) & $-0.031$ / $-0.024$ / $-0.032$ \\
+$W=10$    & 0.705 & 0.704 & 0.722 & 0.750 & 0.750 & 0.761 & 0.734 & 0.850 & 0.673 & 0.908 & $+0.061$ (5/5) & $-0.024$ / $+0.017$ / $-0.009$ \\
+Full flow & 0.639 & 0.591 & 0.658 & 0.638 & 0.637 & 0.645 & 0.784 & 0.732 & 0.788 & 0.802 & & \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1370,8 +1380,9 @@ packet (\cse), and Zeek labels taken as published (\iot). The bound shows that n
 depends on the approximations, but $299{,}278$ excluded flows (mostly LOIC-HTTP) might be attacks. Label policy
 changes conclusions (\cref{sec:labels}), so residual label errors, above all in \iot, remain the main threat.
 (ii) \emph{Label policy vs.\ composition.} The \cse{} correction also changes the attack mix and the evaluated
-\cse{} flows; separating removals from additions (\cref{sec:labels}) shows that their effects are not additive, so
-the correction's effect cannot be attributed to label noise alone. That comparison uses five seeds and \cse{} test sets that differ by policy. (iii) \emph{Temporal dependence.} Splits are temporal within each
+\cse{} flows; separating removals from additions (\cref{sec:labels}) shows that their effects are not additive, and
+applying both together reproduces the correction, so the correction's effect cannot be attributed to label noise
+alone. That comparison uses five seeds and \cse{} test sets that differ by policy. (iii) \emph{Temporal dependence.} Splits are temporal within each
 (capture, label): training flows of one label can be later than test flows of another label in the same capture.
 No flow is in both splits, duplicate flows captured on several hosts are removed, and derived \iot{} captures are
 excluded, but flows of one capture remain correlated. A split manifest of the fixed population confirms this: no row
@@ -1458,7 +1469,8 @@ are the public releases cited in \cref{sec:datasets}. Supplementary files cited 
   \item[S6] \path{revision/analyses.txt}: derived analyses, including coverage-adjusted recall;
   \item[S7] \path{results/r6c_families/r6c_numbers.txt}: shared-family transfer and termination ablation;
   \item[S8] \path{results/r6b_chrono_pop/r6b_numbers.txt}: chronological split and cross-population training;
-  \item[S9] \path{results/r6a_paired/r6a_numbers.txt}: paired capture-level bootstrap of contrasts.
+  \item[S9] \path{results/r6a_paired/r6a_numbers.txt}: paired capture-level bootstrap of contrasts;
+  \item[S10] \path{results/r4_labelvar/r4_numbers.txt}: label policies A--F.
 \end{itemize}
 \texttt{revision/check\_numbers.py} recomputes the numbers quoted in the text from the archived tables.
 

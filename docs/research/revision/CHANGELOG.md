@@ -1,5 +1,10 @@
 # Changelog (revision 2, second review)
 
+## R6d results (2026-12-20)
+- `results/r4_labelvar/{both,hdr40}_*.csv`; `r4_numbers.py` extended with a separate E/F block (A-D output unchanged).
+- Paper: Sec. labels (E and F), Table labelvar columns E and F, Datasets and Threats (ii), supplementary S10;
+  check_numbers 59/59. All R6 runs are now analysed.
+
 ## R6a results (2026-12-20)
 - `results/r6a_paired/` (analysis CSVs; score parquets not archived) and `r6a_numbers.py`/`.txt`.
 - Paper: paired capture-level bootstrap in Statistical conclusion validity, supplementary S9; check_numbers 58/58.
