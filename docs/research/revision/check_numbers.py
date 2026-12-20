@@ -211,7 +211,7 @@ checks += [("E14 natural test, four tables", "test sets by {v}",
             "{}")]
 chr5 = pd.read_csv(R6B / "chrono" / "early_w5" / "analysis_rows.csv")
 g5 = chr5[chr5.model == "lgbm"].pivot_table(index=["target", "source", "seed"], columns="variant", values="roc_auc")
-checks += [("E11 CSE W5 aug gain chrono", "gain in ROC-AUC is ${v}$",
+checks += [("E11 CSE W5 aug gain chrono", "source model is ${v}$",
             (g5["aug"] - g5["src"]).loc["S"].mean(), "{:.3f}")]
 
 # R6a / E13: paired capture-level bootstrap
@@ -228,6 +228,19 @@ r4txt = (R / "r4_labelvar" / "r4_numbers.txt").read_text().split("# Revision 2 (
 ctr = pd.read_fwf(__import__("io").StringIO(r4txt.split("## Contrasts")[1].split("\n\n")[1]))
 emd = ctr[ctr.contrast == "E - D"].delta_cross6.abs().max()
 checks += [("R6d E vs D max |delta|", "equals D's within ${v}$", emd, "{:.3f}")]
+
+# E11 matched-1%-FPR recall, chronological vs our split (5 seeds), augmented LightGBM
+def r11(t: str, tgt: str, chrono: bool) -> float:
+    d = (pd.read_csv(R6B / "chrono" / t / "analysis_rows.csv") if chrono
+         else pd.read_csv(R / "r1a_scores" / "lgbm" / t / "analysis_rows.csv"))
+    d = d[(d.model == "lgbm") & (d.variant == "aug") & d.seed.isin(S5) & (d.target == tgt)]
+    return 100 * d.groupby("source")["recall@0.01"].mean().mean()
+
+
+checks += [("E11 CIC W5 recall", "from $16.2\\%$ to ${v}\\%$ at $W{{=}}5$", r11("early_w5", "C", True), "{:.1f}"),
+           ("E11 CIC flows recall", "from $19.9\\%$ to ${v}\\%$ on full flows", r11("flows", "C", True), "{:.1f}"),
+           ("E11 IoT W5 recall ref", "it falls from ${v}\\%$ to $26.5", r11("early_w5", "I", False), "{:.1f}"),
+           ("E11 CSE W5 recall", "(${v}\\%$ instead of $53.0", r11("early_w5", "S", True), "{:.1f}")]
 
 for cid, pattern, val, fmt in checks:
     s = fmt.format(val).replace(",", "{,}")

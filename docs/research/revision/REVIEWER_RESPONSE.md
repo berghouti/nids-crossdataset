@@ -191,3 +191,35 @@ that drives it, timing). Appendix tables no longer float into the references (`\
 | E21 per-family transfer | DONE descriptively | `analysis_families.csv` of R1a/R1b |
 | E22–E24 | DECLINED (future work / limitation) | need a fourth network or live traffic (planned: UNSW-NB15 as a fourth test network, January 2027) |
 | E25 adversarial termination replay | DECLINED | needs the kernel program, not part of the public research code |
+
+# Response to the third review (no retraining)
+
+Every point was checked against the archived results; all were valid and are FIXED.
+
+**Critical**
+- *Chronological recall collapse (Sec. 7).* Confirmed from S8 (augmented LightGBM, recall at matched 1% FPR, 5 seeds):
+  CIC W5 16.2% → 1.7%, CIC full flows 19.9% → 0.3%, IoT-23 W5 37.9% → 26.5%, CSE W5 53.0% → 53.5% (IoT-23 and CSE
+  full flows unchanged: 41.1 → 41.4%, 48.1 → 48.7%). The earlier "nothing changes / not an artefact" wording was
+  wrong and is replaced by a paragraph that reports these values. Ranking quality is unchanged. The IoT-23 drop happens
+  with a similar attack mix, so it is real split sensitivity. The CIC collapse coincides with a test set that becomes
+  almost only DDoS, so these runs cannot separate the two causes. Threats (iii) and Discussion updated.
+- *Abstract and conclusion.* 16–53% is now stated as "under our temporal split" and "retrospectively matched"; both
+  report the chronological drop (CIC 0.3–2%, IoT-23 38 → 27%) and the changed CIC attack mix.
+- *Label interaction (Sec. 9).* The excess of E over the sum of the parts is described as an observed pattern
+  (consistent sign, not significant after Holm), not an established interaction; same in Threats (ii); "not
+  additive" removed from the abstract.
+
+**Major**
+- "Each enough to make the header features look like a shortcut" → "At W=5, correcting either labelling issue
+  reversed the TCP-header ablation effect."
+- Table labelvar rebuilt with one row per policy A–F, including S→I and Δos at W5/W10 for E and F.
+- Policy F: the significant +0.016 at W5 is acknowledged; the direction of the ablation effects is unchanged.
+- Training-population recommendation qualified: mismatched training raises the cross mean by 0.038 in two
+  configurations, so matching the population is a safer default rather than a rule.
+- Termination: "no statistically significant dependency on these counts was detected".
+- Sec. 3.5 lists E11–E15, E17 and E18.
+
+**Other**: the abstract distinguishes W5 (TCP-header) from W5 and W10 (timing) replication; Sec. 3.4 lists E10 as a
+natural-population experiment with ten seeds; Fig. 1 shows the natural-population path (dashed); Sec. 7 quantifies the
+differences; Sec. 8 and the conclusion give the 0.8% IoT-23 end-to-end recall at W5; the conclusion acknowledges
+chronological sensitivity. check_numbers: 63/63, including the four E11 recall values.

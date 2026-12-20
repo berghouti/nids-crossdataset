@@ -1,5 +1,10 @@
 # Changelog (revision 2, second review)
 
+## Third review (2026-12-20, text only)
+- Sec. 7 E11 paragraph rewritten with matched-FPR recall (CIC and IoT-23 drop under the chronological split); abstract,
+  conclusion, Discussion and Threats qualified; label interaction called an observed pattern; Table labelvar rebuilt
+  (A–F, S→I and Δos for all); Fig. 1 natural path; Sec. 3.4/3.5 fixed; 0.8% end-to-end; check_numbers 63/63.
+
 ## R6d results (2026-12-20)
 - `results/r4_labelvar/{both,hdr40}_*.csv`; `r4_numbers.py` extended with a separate E/F block (A-D output unchanged).
 - Paper: Sec. labels (E and F), Table labelvar columns E and F, Datasets and Threats (ii), supplementary S10;
