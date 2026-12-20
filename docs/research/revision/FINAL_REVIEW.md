@@ -1,5 +1,47 @@
 # Independent review of the revised manuscript (revision 1, before the pending Kaggle runs)
 
+> **Update (revision 2, after the 80-item checklist; no retraining).** What changed:
+> - *A confound is resolved.* Recall at each split's own threshold, reweighted to a common attack mix (S11), shows
+>   that the CIC collapse under the chronological re-split comes from the changed test mix (port scans disappear;
+>   common-mix recall 6.6 vs 6.3%), not from timing.
+> - *Another claim got weaker.* The IoT-23 drop (37.9 → 26.5% at W=5) now has intervals that include zero (seed
+>   [−29.0, +6.3] pp, capture-day bootstrap [−20.3, +5.3]). The paper calls it uncertain, also in the abstract.
+> - *Statistics audited.* Degenerate (constant-difference) comparisons in E12 and S3 are tested with an exact sign
+>   test, and counts under the strictest rule are reported; the E12 win counts are unchanged.
+> - *Errors corrected.* CIC test flows are not identical across label releases; the Extra Trees "per-bootstrap"
+>   weighting was wrong; "no better than recalibration" held only at W=5; Table 16's denominator; the IoT robust-z
+>   value at 0.1% FPR; the DoS stage counts. The earlier statement in this file that "policy E reproduces CNS2022" was
+>   too strong: E is within 0.0286 on the cross mean but differs by 0.188 in one direction, and a non-significant
+>   difference is not equivalence.
+> - *Precision of wording.* Nominal budgets, contamination counts and weights; record-based end-to-end recall; E11
+>   and E15 described as sensitivity and retrospective analyses; causal claims removed (source attacks, SHAP,
+>   termination, contamination).
+> - *Literature and reproducibility.* Layeghy & Portmann (2023) and Sarhan et al. (2022) verified and added, the
+>   novelty claim framed as a combination, and the unverifiable Guida range removed. The unavailable XDP artefacts are
+>   listed, and archive identifiers are mapped. Supplementary S11 added; `check_numbers.py` 80/80.
+>
+> Revised self-assessment:
+> - Results 13 → 14 (the CIC split/composition confound is resolved, and the deployment claims are now stated with
+>   their uncertainty).
+> - Literature 7 → 8 (the two closest cross-dataset/SHAP studies added and verified; the novelty claim narrowed).
+> - Unchanged:
+>   - Originality 14.
+>   - Technical quality 17.
+>   - Methodology 15: the checklist sharpened the reporting but added no new controls.
+>   - Practical impact and reproducibility 9: the XDP part is still not reproducible from the release, though it is
+>     now disclosed precisely.
+>   - Writing 7: more exact, but 32 pages and denser.
+>
+> Total **84/100** (was 82): Accept after minor revision. Remaining weaknesses:
+> - The evidence rests on three networks.
+> - IoT-23 labels are unaudited.
+> - The CSE rule approximations are bounded but not verified at packet level.
+> - Several checks need data that were not retained: SHAP subgroups, W=1 float32 ties, identifier-level cohorts.
+> - The paper is long.
+>
+> A fourth independently collected network (UNSW-NB15, check scheduled for 4 January) remains the step most likely to
+> raise the score. This is the same reviewer's estimate, not an independent assessment.
+
 > **Update (revision 2, after the second and third reviews; R6a–R6d run and reported).** What changed:
 > - *Controls the reviewers asked for are now run.* Matched-FPR comparison (E12, 144 tests); a strictly chronological
 >   target split (E11); training on one population and testing on the other (E14); shared attack families only (E15);
