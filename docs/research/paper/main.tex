@@ -214,8 +214,9 @@ who re-generated the dataset with a corrected CICFlowMeter and published their l
 in order) and apply them to our flows; flows that the rules mark as \emph{attempted} (attack connections without
 attack behaviour) become unknown. Two conditions are approximated with our features: ``no payload'' as a largest
 packet of at most 60\,B, and the RST condition by the RST count, which our flows do not split by direction. Their
-effect can be bounded exactly: an IPv4 TCP packet without payload is 40--80\,B long, and an RST comes from one side
-or the other. Because the raw \cse{} captures are no longer available to us, these approximations could not be
+effect can be bounded if IPv4 options are absent: a TCP segment without payload is then 40--80\,B long (20\,B IPv4
+header, 20--60\,B TCP header), and an RST comes from one side or the other. IPv4 options, rare in these captures but
+allowed by the protocol, could add up to 40\,B (120\,B in total); we assume they are absent. Because the raw \cse{} captures are no longer available to us, these approximations could not be
 verified packet by packet; we treat them as a sensitivity analysis. Relabelling every flow in the rules' time
 windows ($4.3$\,M) under the four extreme combinations changes \emph{no} attack or benign label. Only flows labelled attempted, which are excluded, are ambiguous
 ($299{,}278$, of which $289{,}328$ are LOIC-HTTP connections whose largest forward packet is 60\,B; the others are
@@ -281,7 +282,8 @@ endpoints $a=(\mathit{src},\mathit{sport})$, $b=(\mathit{dst},\mathit{dport})$:
   \item \emph{Eligibility.} Flows that end (idle eviction or end of capture) before becoming classifiable are
   recorded as not eligible; the in-kernel detector never classifies them, and we exclude them.
 \end{enumerate}
-\feat{win\_init\_bwd}$=0$ therefore means that no responder TCP packet was seen within the window. Rule (ii) makes
+\feat{win\_init\_bwd}$=0$ therefore means either that no responder TCP packet was seen within the window, or that
+the first responder packet advertised a zero window, as most RST replies do; \feat{bwd\_pkts} distinguishes the two. Rule (ii) makes
 flow boundaries depend on $W$ (\cref{sec:boundaries}). Timestamps are assumed non-decreasing within a capture.
 
 \paragraph{Kernel feasibility.} The same feature semantics run in an XDP program that passes the kernel verifier
@@ -376,7 +378,8 @@ temporally later part of each capture; the in-domain test FPR can therefore devi
 measures drift within a capture. The headline metric is ROC-AUC, which is invariant to the very different attack shares of the
 test sets (PR-AUC chance level equals the attack share). The fixed-population experiments (E1--E8 and the
 model families) and the natural-population ablation E10 use ten seeds; the natural-population experiment E9, the
-augmentation-budget run, the label variants and E11--E18 use five, and the mechanism analyses three; every table states its seed count. We report
+augmentation-budget run, the label variants (E16) and E11, E13--E15 and E17 use five, E12 reuses the ten-seed
+per-flow scores, and the mechanism analyses three; every table states its seed count. We report
 means with $95\%$ $t$-intervals, and compare configurations \emph{paired} by model, pair and seed (one-sample
 $t$-test on the paired differences). The test sets are fixed, so these intervals measure training variability
 (seed-dependent subsampling and validation split), not the sampling uncertainty of the test flows. For the
@@ -451,9 +454,9 @@ FT-Transformer & $d=32$, 2 layers, 4 heads, dropout 0.1; AdamW (lr $10^{-3}$, we
   (\cref{sec:threats}).
   \item[E14] Training on one population and testing on the other (\cref{sec:natural}).
   \item[E15] E1 restricted to benign flows and the attack labels both datasets share (\cref{sec:gap}).
-  \item[E17] Label policies that combine the two parts of the \cse{} correction, or relabel its ambiguous flows
+  \item[E16] Label policies that combine the two parts of the \cse{} correction, or relabel its ambiguous flows
   (\cref{sec:labels}).
-  \item[E18] Ablation of the termination features (FIN and RST counts; \cref{sec:mechsummary}).
+  \item[E17] Ablation of the termination features (FIN and RST counts; \cref{sec:mechsummary}).
   \item[Mechanism] A descriptive analysis of attack-indicative header values, and a model-based analysis:
   TreeSHAP main effects (5{,}000 flows per set) and pairwise interaction values (1{,}000 flows per set), with
   target flows stratified by the number of packets they contain within the $W{=}10$ window ($<5$, $5$--$9$,
@@ -592,8 +595,8 @@ $+0.02$, $-0.05$, $-0.02$ and $+0.07$, the last driven by \cse$\to$\iot). Single
 $-0.68$ and $+0.51$; of the 24 direction and representation cells per population, 7 (fixed) and 8 (natural) change
 significantly after Holm correction, only two of them upwards in each. A shared label name does not imply shared
 traffic (the \iot{} DDoS and botnet flows come from IoT malware, the enterprise ones from attack tools run by the
-dataset authors), and restricting the training attacks also removes diversity; attack composition is therefore not
-the main cause of the gap. Per-family recall must be read together with the target FPR: the
+dataset authors), and restricting the training attacks also removes diversity. Restricting evaluation to shared attack labels did not
+consistently close the gap. Per-family recall must be read together with the target FPR: the
 high recall of \cse-trained models comes with $39$--$77\%$ false positives (\cref{tab:threshold}).
 
 \begin{table}[t]
@@ -974,9 +977,11 @@ $0.1\%$ in the early windows.
 flow used for augmentation or calibration can be later than an attack test flow of the same capture. We therefore
 re-split every target strictly by start time per capture, across labels (earliest $70\%$ for adaptation, last $25\%$
 for testing), and repeated the score experiment at $W{=}5$ and on full flows (E11, large model, five seeds;
-supplementary file~S8; reference values below are the same five seeds under our split). Ranking quality hardly
-changes: the ROC-AUC of the augmented model is $0.945$ instead of $0.939$ on \cse{} and $0.955$ on \iot{} under both
+supplementary file~S8; reference values below are the same five seeds under our split). At $W{=}5$ and on \cse{}
+ranking quality hardly changes: the ROC-AUC of the augmented model is $0.945$ instead of $0.939$ on \cse{} and $0.955$ on \iot{} under both
 splits at $W{=}5$, and its gain over the source model is $0.327$ instead of $0.319$ and $0.074$ instead of $0.071$.
+On full flows it is not stable everywhere: the aggregate ROC-AUC falls from $0.863$ to $0.770$ on \cic{} and from
+$0.786$ to $0.759$ on \iot{} (\cse: $0.952$ vs.\ $0.953$).
 Recall at a matched $1\%$ FPR does change. On \cse{} it is stable ($53.5\%$ instead of $53.0\%$ at $W{=}5$, $48.7$
 instead of $48.1\%$ on full flows). On \iot{}, whose attack mix stays similar (DDoS $35.8$\,k instead of $37.5$\,k test
 flows, port scans $8.7$\,k instead of $9.2$\,k), it falls from $37.9\%$ to $26.5\%$ at $W{=}5$ and is unchanged on
@@ -985,8 +990,8 @@ $0.3\%$ on full flows, but here the strict cut also changes the test set: becaus
 day, it leaves almost only the Friday DDoS ($59{,}838$ of $60{,}230$ test attacks). Restricted to the same family,
 ranking is unchanged (DDoS against benign: $0.918$ vs.\ $0.916$ at $W{=}5$, $0.768$ vs.\ $0.771$ on full flows; brute
 force identical), so these runs cannot separate the effect of the split from that of the changed attack mix on
-\cic. The ranking results of target-side adaptation are robust to the split; its recall at low FPR, and therefore the
-$16$--$53\%$ above, is specific to our split on \iot{} and \cic.
+\cic. Target-side adaptation is therefore robust to the split on \cse{}; on \iot{} and \cic{} its full-flow ranking
+and its recall at low FPR, and therefore the $16$--$53\%$ above, are specific to our split.
 
 The early windows not shown in \cref{tab:baselines} behave alike. At $W{=}10$ augmentation detects $24$, $55$ and
 $37\%$ of attacks on \cic, \cse{} and \iot{}, against $0$, $10$ and $53\%$ for the Isolation Forest and $0$, $10$ and
@@ -1122,8 +1127,8 @@ concentrated in \cse$\to$\iot{} ($-0.37$; mean of the other five directions $+0.
 $W{=}5$ and $W{=}10$ on both ($-0.048$ and $-0.090$, 0/10 seeds positive, Holm $p<0.001$), with a smaller loss than on
 the fixed population. The size effects do not replicate. On full flows the gain from removing sizes falls from
 $+0.083$ to $+0.020\pm0.019$ (9/10 seeds, Holm $p=0.19$), because \cic$\to$\iot, which carried it ($+0.46$), now
-gains only $+0.07$; the largest direction becomes \cse$\to$\iot{} ($+0.27$), and the other directions lose
-($-0.03$ on average). In the early windows the sign of the size effect reverses: removing sizes \emph{helps} at
+gains only $+0.07$; the largest direction becomes \cse$\to$\iot{} ($+0.27$), and the other four directions lose
+($-0.053$ on average, $-0.03$ to $-0.08$). In the early windows the sign of the size effect reverses: removing sizes \emph{helps} at
 $W{=}1$ ($+0.028$, 10/10, Holm $p=0.002$) and $W{=}10$ ($+0.018$, 9/10, Holm $p=0.03$), where it hurt on the fixed
 population ($-0.025$, $-0.010$), and its loss at $W{=}5$ shrinks from $-0.082$ to $-0.012$ (not significant). Over
 all directions with an effect above $0.02$ on either population, the sign agrees in 41 of 60. The direction-level
@@ -1279,8 +1284,9 @@ removals of B and the additions of C (supplementary file~S10): its \cse{} test s
 size, and its cross mean equals D's within $0.029$ in every representation (none significant after Holm correction
 over 16 tests), while its gain over A exceeds the sum of the two separate gains in every representation ($+0.023$ to
 $+0.037$, 5/5 seeds each, not significant after correction). The excess is thus an observed pattern, consistent in
-sign across representations and seeds, not an established interaction; what E does establish is that the
-$8{,}064$ unknown$\to$benign changes that D also contains do not matter. A last policy,
+sign across representations and seeds, not an established interaction. Between E and D, which differ by the
+$8{,}064$ unknown$\to$benign changes, no statistically significant difference in the cross mean was detected, but
+single directions can differ substantially (\cse$\to$\iot{} at $W{=}1$: $0.689$ vs.\ $0.501$; \cref{tab:labelvar}). A last policy,
 F, labels the $299{,}278$ ambiguous attempted flows as attacks (the 40\,B extreme of \cref{sec:datasets}). Most of them
 (LOIC-HTTP) join the capped DDoS class, so the \cse{} test set hardly changes ($272{,}738$ instead of $272{,}659$ flows); the cross mean
 rises by $0.008$ to $0.016$ against D; the $+0.016$ at $W{=}5$ is significant after Holm correction (5/5 seeds), so
@@ -1356,7 +1362,7 @@ every later connection on the same 5-tuple until the idle timeout, so $85\%$ of 
 connections are never classified on their own at $W\le5$; real Linux TCP traffic reproduces the effect. Comparisons
 across windows must therefore intersect flow identifiers, and source-port reuse is a potential evasion path for
 early-packet detectors; re-arming on every SYN without ACK is a candidate mitigation. Removing the termination
-features themselves (FIN count, RST count, both, and both with the packet counts; E18, five seeds, both populations,
+features themselves (FIN count, RST count, both, and both with the packet counts; E17, five seeds, both populations,
 S7) changes the cross-dataset mean by at most $0.03$, and no change is significant after Holm correction (16 tests
 per population): no statistically significant dependency on these counts was detected, so the evasion path is
 attributed to flow boundaries rather than to the use of termination features. We have not tested it against a trained detector with crafted traffic.
@@ -1423,8 +1429,9 @@ $6.7\%$, $1.2\%$ and $15\%$ of training flows at $W{=}5$ ($0.4$--$6.3\%$ on full
 are nearly discrete, $50$--$98\%$). This can inflate in-domain scores. Source-only cross-dataset results are not
 affected, since no capture is shared between datasets; target-side adaptation (E8 and the baselines) uses benign
 flows from the training split of the evaluated target captures, which, across labels, need not precede the test flows,
-a strictly chronological re-split leaves its ranking quality unchanged but lowers recall at matched $1\%$ FPR on
-\iot{} ($37.9\to26.5\%$ at $W{=}5$) and, together with a change of the test attack mix, on \cic{} (E11,
+a strictly chronological re-split leaves ranking quality unchanged on \cse{} and at $W{=}5$, but lowers full-flow
+ROC-AUC on \cic{} ($0.863\to0.770$) and \iot{} ($0.786\to0.759$) and recall at matched $1\%$ FPR on \iot{}
+($37.9\to26.5\%$ at $W{=}5$) and, together with a change of the test attack mix, on \cic{} (E11,
 \cref{sec:calibration}). (iv) \emph{Repeated test-set inspection.} The same test sets
 were analysed throughout the study (e.g.\ when choosing which mechanisms to analyse), and no untouched hold-out network
 exists; the cross-dataset results are evaluations, not selections, but this remains a limitation. (v)
@@ -1484,7 +1491,7 @@ from $0.765$ to $0.934$ at $W{=}5$, without target attack labels; under our temp
 enterprise attacks at a retrospectively matched $1\%$ FPR, against $0$--$10\%$ for a detector trained on that benign
 traffic alone, but not on \iot. This low-FPR recall is sensitive to the split: when the adaptation flows strictly
 precede the test flows it falls to $0.3$--$2\%$ on \cic{} (whose test attacks then change to almost only DDoS) and from
-$38$ to $27\%$ on \iot{}, while ranking quality and \cse{} recall are unchanged. Kernel re-arm semantics make flow boundaries depend
+$38$ to $27\%$ on \iot{}, and full-flow ROC-AUC also drops on these two targets, while \cse{} is unchanged. Kernel re-arm semantics make flow boundaries depend
 on the window, which matters both for experimental design and as a potential evasion path. The next step is a fourth,
 independently collected network.
 
@@ -1659,7 +1666,8 @@ on \iot{} flows ($+0.7$ to $+0.9$).
 \subsection{A descriptive explanation that the model refuted}
 A purely descriptive analysis suggested a different mechanism. $99\%$ of \cse{} attack flows carry one of three
 responder initial-window values $\{0, 26847, 26883\}$, against $5\%$ of \cse{} benign flows, while $80\%$ of \iot{}
-benign flows have $\feat{win\_init\_bwd}=0$ (no TCP reply). ``No reply means attack'' looked like an obvious
+benign flows have $\feat{win\_init\_bwd}=0$ (no TCP reply, or a zero-window reply such as an RST; we did not separate
+the two with \feat{bwd\_pkts}). ``No reply means attack'' looked like an obvious
 explanation for false alarms of \cse-trained models on \iot. The model-based analysis does not support it: the mean
 contribution of \feat{win\_init\_bwd} on \iot{} benign flows, $80\%$ of which have the value 0, is negative ($-1.4$ at
 $W{=}5$, $-3.1$ at $W{=}10$), under both label versions. Overlap of value distributions is therefore not evidence that

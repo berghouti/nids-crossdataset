@@ -242,6 +242,11 @@ checks += [("E11 CIC W5 recall", "from $16.2\\%$ to ${v}\\%$ at $W{{=}}5$", r11(
            ("E11 IoT W5 recall ref", "it falls from ${v}\\%$ to $26.5", r11("early_w5", "I", False), "{:.1f}"),
            ("E11 CSE W5 recall", "(${v}\\%$ instead of $53.0", r11("early_w5", "S", True), "{:.1f}")]
 
+# S5: natural-population full-flow size effect, mean of the four directions other than C>I and S>I
+dirs = pd.read_csv(R / "r2_natural_ablation" / "r2_effects_by_direction.csv")
+q = dirs[(dirs.table == "flows") & (dirs.removed == "size") & ~dirs.pair.isin(["C>I", "S>I"])]
+checks += [("S5 flows size other four dirs", "lose (${v}$ on average", q.natural.mean(), "{:+.3f}")]
+
 for cid, pattern, val, fmt in checks:
     s = fmt.format(val).replace(",", "{,}")
     needle = pattern.format(v=s)

@@ -223,3 +223,28 @@ Every point was checked against the archived results; all were valid and are FIX
 natural-population experiment with ten seeds; Fig. 1 shows the natural-population path (dashed); Sec. 7 quantifies the
 differences; Sec. 8 and the conclusion give the 0.8% IoT-23 end-to-end recall at W5; the conclusion acknowledges
 chronological sensitivity. check_numbers: 63/63, including the four E11 recall values.
+
+# Response to the fourth review (no retraining)
+
+All seven points were checked and are valid; all are FIXED.
+
+- *Ranking stability overstated (Secs. 7, 11, 12).* Confirmed from S8: augmented full-flow ROC-AUC falls from 0.863
+  to 0.770 on CIC and from 0.786 to 0.759 on IoT-23 (CSE 0.952 vs 0.953). Sec. 7, Threats (iii) and the conclusion
+  now limit the stability claim to CSE and W=5.
+- *"8,064 unknown→benign changes do not matter" (Sec. 9).* Replaced: no statistically significant difference in the
+  cross mean was detected between E and D, but single directions can differ substantially (CSE→IoT at W=1: 0.689 vs
+  0.501, Table labelvar).
+- *Arithmetic (Sec. 8).* Verified against S5: the four other directions average −0.053 (−0.030, −0.077, −0.031,
+  −0.076), not −0.03; corrected and added to check_numbers.
+- *Packet-size bound (Sec. 3.1).* The 40–80 B bound now states its assumption (no IPv4 options; options could add up
+  to 40 B, 120 B in total).
+- *`win_init_bwd = 0` (Sec. 3.2 and Appendix).* Confirmed in the extractor: the value is the window of the first
+  responder TCP packet, so 0 also arises from zero-window replies, which includes most RSTs. Both places now say so;
+  the appendix states that the two cases were not separated with `bwd_pkts`.
+- *Causal wording (Sec. 4.5).* Replaced by "Restricting evaluation to shared attack labels did not consistently close
+  the gap."
+- *Experiment numbering and seeds (Sec. 3.5).* The paper's list is now contiguous: E16 = label policies E/F (the
+  review's E17), E17 = termination ablation (the review's E18). Revision documents keep the review's numbering. The
+  seed sentence now says E12 reuses the ten-seed scores; E11, E13–E15 and E17 use five.
+
+check_numbers: 64/64.

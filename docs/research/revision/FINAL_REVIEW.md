@@ -9,8 +9,8 @@
 >   37.9 → 26.5% with a similar attack mix; CIC 16.2 → 1.7% with a changed mix, a confound these runs cannot resolve.
 >   Only 13 of 54 direction-level ablation effects survive capture-day resampling. The label "interaction" is an
 >   observed pattern, not significant after Holm. Training on the tested population is a default, not a rule.
-> - *Claims that held.* Augmentation gain (16/18 cells exclude zero under capture resampling) and ranking quality
->   under the chronological split. Attack composition does not explain the gap (E15). Policy E reproduces CNS2022,
+> - *Claims that held.* Augmentation gain (16/18 cells exclude zero under capture resampling) and, on CSE and at
+>   W=5, ranking quality under the chronological split (full-flow ROC-AUC drops on CIC and IoT-23, fourth review). Attack composition does not explain the gap (E15). Policy E reproduces CNS2022,
 >   and the 40 B extreme changes magnitudes, not directions. Termination counts show no significant dependency.
 > - *Presentation and reproducibility.* Formal definitions, model-configuration table, pipeline figure,
 >   supplementary files S1–S10, public repository with an availability statement, two verified references,

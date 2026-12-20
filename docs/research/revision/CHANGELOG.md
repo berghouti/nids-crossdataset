@@ -1,5 +1,10 @@
 # Changelog (revision 2, second review)
 
+## Fourth review (2026-12-20, text only)
+- Ranking-stability claim limited to CSE and W=5; E vs D wording; S5 arithmetic (−0.053); IPv4-options assumption;
+  `win_init_bwd = 0` interpretation; Sec. 4.5 wording; contiguous experiment numbering (E16, E17) and seed counts;
+  check_numbers 64/64.
+
 ## Third review (2026-12-20, text only)
 - Sec. 7 E11 paragraph rewritten with matched-FPR recall (CIC and IoT-23 drop under the chronological split); abstract,
   conclusion, Discussion and Threats qualified; label interaction called an observed pattern; Table labelvar rebuilt
