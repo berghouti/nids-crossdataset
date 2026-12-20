@@ -1,0 +1,96 @@
+====================================================================================================
+[E15] fixed population: shared attack families only minus all labels (ROC-AUC, per direction)
+    table dir                                              families  all_labels  shared_only   delta seeds_pos      p  p_holm
+ early_w1 C>I                               botnet_c2+ddos+portscan      0.5228       0.4986 -0.0242       4/5 0.7890  1.0000
+ early_w1 C>S botnet_c2+bruteforce+ddos+dos+infiltration+web_attack      0.7097       0.7781  0.0684       5/5 0.0000  0.0001
+ early_w1 I>C                       botnet_c2+ddos+exploit+portscan      0.5561       0.5293 -0.0267       0/5 0.0547  0.4925
+ early_w1 I>S                                        botnet_c2+ddos      0.7742       0.0899 -0.6843       0/5 0.0000  0.0005
+ early_w1 S>C botnet_c2+bruteforce+ddos+dos+infiltration+web_attack      0.7721       0.7206 -0.0516       0/5 0.0091  0.1181
+ early_w1 S>I                                        botnet_c2+ddos      0.5008       0.8636  0.3627       5/5 0.0024  0.0424
+early_w10 C>I                               botnet_c2+ddos+portscan      0.7279       0.8060  0.0781       4/5 0.1470  1.0000
+early_w10 C>S botnet_c2+bruteforce+ddos+dos+infiltration+web_attack      0.8653       0.6930 -0.1724       0/5 0.0081  0.1128
+early_w10 I>C                       botnet_c2+ddos+exploit+portscan      0.6243       0.5853 -0.0389       1/5 0.0469  0.4845
+early_w10 I>S                                        botnet_c2+ddos      0.5515       0.4453 -0.1062       0/5 0.0000  0.0005
+early_w10 S>C botnet_c2+bruteforce+ddos+dos+infiltration+web_attack      0.8228       0.8056 -0.0173       1/5 0.1803  1.0000
+early_w10 S>I                                        botnet_c2+ddos      0.9080       0.7400 -0.1680       0/5 0.0007  0.0147
+ early_w5 C>I                               botnet_c2+ddos+portscan      0.8929       0.7814 -0.1116       0/5 0.0021  0.0408
+ early_w5 C>S botnet_c2+bruteforce+ddos+dos+infiltration+web_attack      0.8271       0.7562 -0.0708       0/5 0.0043  0.0645
+ early_w5 I>C                       botnet_c2+ddos+exploit+portscan      0.7596       0.8286  0.0690       5/5 0.0033  0.0562
+ early_w5 I>S                                        botnet_c2+ddos      0.4117       0.4325  0.0209       3/5 0.3277  1.0000
+ early_w5 S>C botnet_c2+bruteforce+ddos+dos+infiltration+web_attack      0.8644       0.8564 -0.0080       1/5 0.2902  1.0000
+ early_w5 S>I                                        botnet_c2+ddos      0.8761       0.9452  0.0691       5/5 0.0040  0.0645
+    flows C>I                               botnet_c2+ddos+portscan      0.4497       0.3480 -0.1016       0/5 0.0440  0.4845
+    flows C>S botnet_c2+bruteforce+ddos+dos+infiltration+web_attack      0.8542       0.7301 -0.1240       0/5 0.0114  0.1374
+    flows I>C                       botnet_c2+ddos+exploit+portscan      0.5505       0.5698  0.0193       4/5 0.1327  1.0000
+    flows I>S                                        botnet_c2+ddos      0.3998       0.3585 -0.0413       2/5 0.3156  1.0000
+    flows S>C botnet_c2+bruteforce+ddos+dos+infiltration+web_attack      0.7712       0.7738  0.0026       2/5 0.6767  1.0000
+    flows S>I                                        botnet_c2+ddos      0.8015       0.6759 -0.1256       0/5 0.0007  0.0147
+cross-dataset mean change per table: {'early_w1': np.float64(-0.0593), 'early_w10': np.float64(-0.0708), 'early_w5': np.float64(-0.0052), 'flows': np.float64(-0.0618)}
+
+[E18] fixed population: ablation of termination features (change of cross-dataset mean ROC-AUC)
+    table            removed  cross_all   delta seeds_pos      p max_dir  max_dir_delta min_dir  min_dir_delta  p_holm
+ early_w1                fin     0.6393 -0.0095       0/5 0.2402     S>I         0.0169     S>C        -0.0323  1.0000
+ early_w1                rst     0.6393  0.0042       2/5 0.6995     S>I         0.0891     S>C        -0.0415  1.0000
+ early_w1        termination     0.6393  0.0041       3/5 0.4640     S>I         0.0615     S>C        -0.0286  1.0000
+ early_w1 termination_volume     0.6393  0.0084       3/5 0.5482     S>I         0.0968     S>C        -0.0367  1.0000
+early_w10                fin     0.7500  0.0035       4/5 0.6638     I>C         0.0249     C>I        -0.0187  1.0000
+early_w10                rst     0.7500 -0.0004       3/5 0.9270     S>I         0.0050     C>I        -0.0084  1.0000
+early_w10        termination     0.7500 -0.0105       0/5 0.0447     I>S         0.0167     C>I        -0.0683  0.7149
+early_w10 termination_volume     0.7500 -0.0056       1/5 0.7111     I>S         0.0318     C>S        -0.0542  1.0000
+ early_w5                fin     0.7720  0.0008       2/5 0.8761     C>I         0.0136     I>C        -0.0277  1.0000
+ early_w5                rst     0.7720 -0.0028       1/5 0.3481     C>I         0.0151     I>C        -0.0326  1.0000
+ early_w5        termination     0.7720 -0.0023       2/5 0.4004     I>S         0.0213     I>C        -0.0442  1.0000
+ early_w5 termination_volume     0.7720 -0.0062       1/5 0.3370     C>I         0.0154     I>C        -0.0355  1.0000
+    flows                fin     0.6378  0.0066       4/5 0.1798     C>I         0.0339     I>S        -0.0075  1.0000
+    flows                rst     0.6378  0.0120       3/5 0.3312     C>I         0.0682     C>S        -0.0234  1.0000
+    flows        termination     0.6378 -0.0018       2/5 0.6043     I>C         0.0459     C>I        -0.0245  1.0000
+    flows termination_volume     0.6378 -0.0054       1/5 0.2708     I>C         0.0568     I>S        -0.0427  1.0000
+
+====================================================================================================
+[E15] natural population: shared attack families only minus all labels (ROC-AUC, per direction)
+    table dir                                              families  all_labels  shared_only   delta seeds_pos      p  p_holm
+ early_w1 C>I                               botnet_c2+ddos+portscan      0.1596       0.1716  0.0120       3/5 0.7449  1.0000
+ early_w1 C>S botnet_c2+bruteforce+ddos+dos+infiltration+web_attack      0.7891       0.8364  0.0473       5/5 0.0000  0.0005
+ early_w1 I>C                       botnet_c2+ddos+exploit+portscan      0.7725       0.7281 -0.0444       0/5 0.0181  0.2357
+ early_w1 I>S                                        botnet_c2+ddos      0.7451       0.6684 -0.0767       0/5 0.0052  0.0776
+ early_w1 S>C botnet_c2+bruteforce+ddos+dos+infiltration+web_attack      0.8848       0.8590 -0.0258       0/5 0.0013  0.0241
+ early_w1 S>I                                        botnet_c2+ddos      0.4255       0.6089  0.1835       4/5 0.2062  1.0000
+early_w10 C>I                               botnet_c2+ddos+portscan      0.6827       0.8003  0.1176       5/5 0.0052  0.0776
+early_w10 C>S botnet_c2+bruteforce+ddos+dos+infiltration+web_attack      0.6980       0.6667 -0.0314       1/5 0.2234  1.0000
+early_w10 I>C                       botnet_c2+ddos+exploit+portscan      0.5932       0.5466 -0.0466       1/5 0.0705  0.7049
+early_w10 I>S                                        botnet_c2+ddos      0.5118       0.4776 -0.0342       2/5 0.2963  1.0000
+early_w10 S>C botnet_c2+bruteforce+ddos+dos+infiltration+web_attack      0.7956       0.7844 -0.0112       0/5 0.0234  0.2806
+early_w10 S>I                                        botnet_c2+ddos      0.8683       0.7397 -0.1286       0/5 0.0027  0.0464
+ early_w5 C>I                               botnet_c2+ddos+portscan      0.5046       0.5298  0.0252       4/5 0.2619  1.0000
+ early_w5 C>S botnet_c2+bruteforce+ddos+dos+infiltration+web_attack      0.8441       0.7635 -0.0805       0/5 0.0001  0.0018
+ early_w5 I>C                       botnet_c2+ddos+exploit+portscan      0.5145       0.5499  0.0355       5/5 0.0501  0.5507
+ early_w5 I>S                                        botnet_c2+ddos      0.4082       0.1715 -0.2366       0/5 0.0003  0.0062
+ early_w5 S>C botnet_c2+bruteforce+ddos+dos+infiltration+web_attack      0.8990       0.9124  0.0134       4/5 0.1154  1.0000
+ early_w5 S>I                                        botnet_c2+ddos      0.9212       0.8852 -0.0360       0/5 0.0001  0.0012
+    flows C>I                               botnet_c2+ddos+portscan      0.6786       0.7621  0.0835       5/5 0.1320  1.0000
+    flows C>S botnet_c2+bruteforce+ddos+dos+infiltration+web_attack      0.8138       0.7779 -0.0359       1/5 0.1765  1.0000
+    flows I>C                       botnet_c2+ddos+exploit+portscan      0.7643       0.7221 -0.0422       0/5 0.0035  0.0554
+    flows I>S                                        botnet_c2+ddos      0.7847       0.7078 -0.0770       0/5 0.0001  0.0017
+    flows S>C botnet_c2+bruteforce+ddos+dos+infiltration+web_attack      0.9319       0.9318 -0.0001       4/5 0.9579  1.0000
+    flows S>I                                        botnet_c2+ddos      0.2360       0.7472  0.5111       5/5 0.0000  0.0000
+cross-dataset mean change per table: {'early_w1': np.float64(0.016), 'early_w10': np.float64(-0.0224), 'early_w5': np.float64(-0.0465), 'flows': np.float64(0.0732)}
+
+[E18] natural population: ablation of termination features (change of cross-dataset mean ROC-AUC)
+    table            removed  cross_all   delta seeds_pos      p max_dir  max_dir_delta min_dir  min_dir_delta  p_holm
+ early_w1                fin     0.6294 -0.0072       1/5 0.3569     C>S         0.0062     C>I        -0.0233  1.0000
+ early_w1                rst     0.6294  0.0013       2/5 0.6172     S>I         0.0248     C>I        -0.0134  1.0000
+ early_w1        termination     0.6294 -0.0011       3/5 0.7983     S>I         0.0095     I>S        -0.0119  1.0000
+ early_w1 termination_volume     0.6294  0.0026       3/5 0.7323     S>I         0.0319     I>S        -0.0136  1.0000
+early_w10                fin     0.6916  0.0097       3/5 0.2820     I>S         0.0338     S>I        -0.0119  1.0000
+early_w10                rst     0.6916  0.0035       3/5 0.5981     C>I         0.0218     I>C        -0.0049  1.0000
+early_w10        termination     0.6916  0.0060       3/5 0.5536     I>C         0.0373     S>I        -0.0316  1.0000
+early_w10 termination_volume     0.6916  0.0026       2/5 0.5576     I>C         0.0371     C>I        -0.0469  1.0000
+ early_w5                fin     0.6819 -0.0039       2/5 0.5896     I>S         0.0091     C>I        -0.0204  1.0000
+ early_w5                rst     0.6819 -0.0076       2/5 0.2606     S>I        -0.0003     C>S        -0.0254  1.0000
+ early_w5        termination     0.6819  0.0010       3/5 0.9040     I>S         0.0195     I>C        -0.0098  1.0000
+ early_w5 termination_volume     0.6819 -0.0040       2/5 0.7177     I>S         0.0182     C>I        -0.0223  1.0000
+    flows                fin     0.7016  0.0081       2/5 0.4196     C>I         0.0534     S>C        -0.0143  1.0000
+    flows                rst     0.7016  0.0296       5/5 0.0442     C>I         0.0929     I>S        -0.0333  0.6634
+    flows        termination     0.7016  0.0276       5/5 0.0180     C>I         0.0954     I>S        -0.0498  0.2884
+    flows termination_volume     0.7016  0.0212       3/5 0.2212     S>I         0.0922     I>S        -0.0810  1.0000
+

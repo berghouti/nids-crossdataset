@@ -1,5 +1,10 @@
 # Changelog (revision 2, second review)
 
+## R6c results (2026-12-20)
+- `results/r6c_families/` (fixed and natural compare, natural calibrate) and `r6c_numbers.py`/`.txt`.
+- Paper: E15 paragraph (Sec. thresholds and families), E18 sentences (mechanisms summary), Table coverage with all
+  families (`analyses.py` [17] reads the R6c calibration), supplementary S7; check_numbers 53/53.
+
 ## Code
 - `nids/research/xdataset.py`: `compare --shared-families` (E15), `--test-inputs` (E14; in-domain rows only on flows
   disjoint from the training table), `--no-lodo`; feature groups `fin`, `rst`, `termination`, `termination_volume`

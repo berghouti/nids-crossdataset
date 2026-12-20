@@ -166,8 +166,12 @@ burden.to_csv(Path(__file__).parent / "alert_burden_w5.csv", index=False)
 print("\n" + "=" * 100 + "\n[17] Coverage-adjusted recall on the natural population (large model, 5 seeds). "
       "End-to-end recall of family f = eligible share of f's connections x conditional recall on eligible f flows; "
       "summed over families weighted by connection counts. Coverage, weighted conditional recall and end-to-end recall "
-      "use the same (estimable) families; families without a per-family recall column (IoT-23 malware_other, "
-      "exploit; CSE infiltration) are reported as not estimable.")
+      "use the same (estimable) families; families without a per-family recall (fewer than 20 test flows) are "
+      "reported as not estimable. Source: the R6c rerun of the natural-population calibration, which records recall "
+      "for every attack label (it reproduces the E9 run: ROC-AUC within 0.0004 on all 480 shared rows).")
+R6C = R / "r6c_families" / "natural" / "calibrate"
+nat17 = (pd.concat([pd.read_csv(R6C / t / "calibrate.csv").assign(table=t) for t in TABLES])
+         if (R6C / "flows" / "calibrate.csv").exists() else nat)
 elig = {"cic_ids2017": "cic_ids2017", "cse_cic_ids2018": "cse_cic_ids2018_cns2022", "iot_23": "iot_23"}
 FAM = ["dos", "ddos", "bruteforce", "portscan", "botnet_c2", "web_attack"]
 out = []
@@ -177,7 +181,7 @@ for tgt, f in elig.items():
     for t in TABLES:
         col = "all_flows" if t == "flows" else f"eligible_{t}"
         for cfg in ["benign", "augment_benign"]:
-            q = nat[(nat.model == "lgbm") & (nat.test == tgt) & (nat.table == t) & (nat.method == cfg)]
+            q = nat17[(nat17.model == "lgbm") & (nat17.test == tgt) & (nat17.table == t) & (nat17.method == cfg)]
             tot, det, cov_fams, elig_fams = 0.0, 0.0, 0.0, 0.0
             unest = []
             for fam, r in e.iterrows():

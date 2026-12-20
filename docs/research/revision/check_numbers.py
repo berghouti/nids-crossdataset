@@ -163,8 +163,27 @@ cov = pd.read_csv(ROOT / "revision" / "coverage_adjusted_recall.csv").set_index(
 c5 = cov.loc[("I", "early_w5", "augment_benign")]
 assert abs(c5.coverage_estimable * c5.cond_recall_weighted - c5.end_to_end_recall_estimable) < 1e-9
 checks += [("tab:coverage IoT W5 conditional", "recognises ${v}\\%$", 100 * c5.cond_recall_weighted, "{:.0f}"),
-           ("tab:coverage CSE W10 end-to-end", "$96\\%$ & $0.35$ & ${v}$",
+           ("tab:coverage CSE W10 end-to-end", "$83\\%$ & $0.36$ & ${v}$",
             cov.loc[("S", "early_w10", "augment_benign")].end_to_end_recall_estimable, "{:.2f}")]
+
+# R6c: E15 shared families and E18 termination ablation (5 seeds)
+R6 = R / "r6c_families"
+r6 = {p: pd.concat([pd.read_csv(R6 / p / "compare" / t / "results.csv").assign(table=t) for t in TABLES])
+      for p in ("fixed", "natural")}
+
+
+def r6cross(p: str, t: str, exp: str, feat: str = "all") -> float:
+    q = r6[p][(r6[p].table == t) & (r6[p].experiment == exp) & (r6[p].features == feat) & (r6[p].train != r6[p].test)]
+    return q.groupby("seed").roc_auc.mean().mean()
+
+
+checks += [("E15 fixed W5 shared-only change", "$-0.06$, ${v}$, $-0.07$",
+            r6cross("fixed", "early_w5", "E15_family") - r6cross("fixed", "early_w5", "E1_matrix"), "{:.3f}"),
+           ("E15 natural flows change", "$-0.02$ and ${v}$, the last",
+            r6cross("natural", "flows", "E15_family") - r6cross("natural", "flows", "E1_matrix"), "{:+.2f}"),
+           ("E18 max |termination effect|", "changes the cross-dataset mean by at most ${v}$",
+            max(abs(r6cross(p, t, "E6_ablation", f) - r6cross(p, t, "E1_matrix")) for p in r6 for t in TABLES
+                for f in ("-fin", "-rst", "-termination", "-termination_volume")), "{:.2f}")]
 
 for cid, pattern, val, fmt in checks:
     s = fmt.format(val).replace(",", "{,}")

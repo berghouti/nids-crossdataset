@@ -570,7 +570,16 @@ while \cic-trained models catch none of the \cse{} DDoS flows, half of its DoS f
 and \iot-trained models detect almost no enterprise attacks. After correction \cic{} contains few web-attack flows, so that column rests on
 small numbers. \iot{} families without an enterprise counterpart (\emph{malware\_other}, \emph{exploit}) are part of
 the binary task; part of the gap towards \iot{} is therefore concept shift (unseen attacks) rather than network
-shift, which the binary metric cannot separate. Per-family recall must be read together with the target FPR: the
+shift, which the binary metric cannot separate. To separate the two, we retrained every pair on benign flows plus
+only the attack labels that both datasets share and tested with the same restriction (E15, large model, five seeds,
+both populations; supplementary file~S7). This does not close the gap. On the fixed population the cross-dataset mean
+changes by $-0.06$, $-0.005$, $-0.07$ and $-0.06$ at $W{=}1$, $5$, $10$ and on full flows (natural population:
+$+0.02$, $-0.05$, $-0.02$ and $+0.07$, the last driven by \cse$\to$\iot). Single directions change by between
+$-0.68$ and $+0.51$; of the 24 direction and representation cells per population, 7 (fixed) and 8 (natural) change
+significantly after Holm correction, only two of them upwards in each. A shared label name does not imply shared
+traffic (the \iot{} DDoS and botnet flows come from IoT malware, the enterprise ones from attack tools run by the
+dataset authors), and restricting the training attacks also removes diversity; attack composition is therefore not
+the main cause of the gap. Per-family recall must be read together with the target FPR: the
 high recall of \cse-trained models comes with $39$--$77\%$ false positives (\cref{tab:threshold}).
 
 \begin{table}[t]
@@ -1130,12 +1139,12 @@ are classified, and it requires a second detector (per-flow at $W{=}1$ or aggreg
 the family's connections that the representation can classify by the recall on its eligible test flows, and sum over
 families weighted by their connection counts. Because sampling is uniform within a class, this estimates end-to-end
 recall over all connections of these families; connections merged into an earlier flow record count as not
-classified. At $W{=}5$ the augmented detector recognises $77\%$ of the eligible \iot{} attack flows of these families but
-only about $1\%$ of their attack connections; on full flows and at $W{=}1$, where every connection is classifiable,
-end-to-end recall is higher ($6\%$ and $10\%$) although conditional recall is lower. The second most numerous \iot{}
-family (other malware, $40.9$\,M connections; port scanning, the largest, has $148.6$\,M) and \cse{} infiltration
-have no per-family recall estimate in these runs; they are excluded from all three columns, which therefore cover
-$80\%$ of \iot{} and $85\%$ of \cse{} attack connections.
+classified. At $W{=}5$ the augmented detector recognises $77\%$ of the eligible \iot{} attack flows but only about $1\%$ of the
+\iot{} attack connections; on full flows and at $W{=}1$, where every connection is classifiable, end-to-end recall is
+higher ($6\%$ and $11\%$) although conditional recall is lower. Per-family recall comes from a rerun of the
+natural-population calibration that records it for every attack label (it reproduces the earlier run to within
+$0.0004$ ROC-AUC), so all families, including \iot{} other malware ($40.9$\,M connections) and \cse{} infiltration,
+are included.
 Connection weighting gives most weight to the largest families, so on \cse{} the conditional column is well below
 the recall on the sampled mix, in which every family appears at its sampled share.
 
@@ -1143,10 +1152,9 @@ the recall on the sampled mix, in which every family appears at its sampled shar
 \centering\small
 \caption{Coverage-adjusted detection on the naturally eligible populations (large model, augmented with $10{,}000$
 target benign flows, threshold at $1\%$ FPR on $1{,}000$ further target benign flows; mean over the two sources and
-five seeds). All of the first three columns use the same families (those with a per-family recall; \cse{} excludes
-infiltration, \iot{} excludes other malware and exploits). Coverage = share of these families' attack connections
-the representation can classify; conditional = recall on their eligible test flows, weighted by each family's number of eligible connections; end-to-end =
-coverage $\times$ conditional summed per family. The last column is the recall on the sampled test mix of all
+five seeds; all attack families). Coverage = share of attack connections the representation can classify; conditional = recall on
+the eligible test flows, weighting each family by its eligible connections; end-to-end = coverage $\times$
+conditional. The last column is the recall on the sampled test mix of all
 families, for reference.}
 \label{tab:coverage}
 \setlength{\tabcolsep}{4pt}
@@ -1159,14 +1167,14 @@ Target & Repr. & Coverage & Conditional & End-to-end & Sampled mix \\
      & $W{=}10$ & $87\%$ & $0.17$ & $0.14$ & $0.16$ \\
      & Full flow & $100\%$ & $0.25$ & $0.25$ & $0.26$ \\
 \midrule
-\cse & $W{=}1$ & $43\%$ & $0.05$ & $0.02$ & $0.23$ \\
-     & $W{=}5$ & $43\%$ & $0.18$ & $0.08$ & $0.51$ \\
-     & $W{=}10$ & $96\%$ & $0.35$ & $0.34$ & $0.52$ \\
-     & Full flow & $100\%$ & $0.21$ & $0.21$ & $0.38$ \\
+\cse & $W{=}1$ & $52\%$ & $0.18$ & $0.09$ & $0.23$ \\
+     & $W{=}5$ & $39\%$ & $0.21$ & $0.08$ & $0.51$ \\
+     & $W{=}10$ & $83\%$ & $0.36$ & $0.30$ & $0.52$ \\
+     & Full flow & $100\%$ & $0.18$ & $0.18$ & $0.38$ \\
 \midrule
-\iot & $W{=}1$ & $100\%$ & $0.10$ & $0.10$ & $0.20$ \\
-     & $W{=}5$ & $1.4\%$ & $0.77$ & $0.01$ & $0.81$ \\
-     & $W{=}10$ & $0.23\%$ & $0.56$ & $0.001$ & $0.51$ \\
+\iot & $W{=}1$ & $100\%$ & $0.11$ & $0.11$ & $0.20$ \\
+     & $W{=}5$ & $1.1\%$ & $0.77$ & $0.008$ & $0.81$ \\
+     & $W{=}10$ & $0.19\%$ & $0.55$ & $0.001$ & $0.51$ \\
      & Full flow & $100\%$ & $0.06$ & $0.06$ & $0.12$ \\
 \bottomrule
 \end{tabular}
@@ -1287,7 +1295,11 @@ TCP reply means attack'') is refuted by the model's own feature contributions. \
 every later connection on the same 5-tuple until the idle timeout, so $85\%$ of \cic{} and $98\%$ of \cse{} DoS
 connections are never classified on their own at $W\le5$; real Linux TCP traffic reproduces the effect. Comparisons
 across windows must therefore intersect flow identifiers, and source-port reuse is a potential evasion path for
-early-packet detectors; re-arming on every SYN without ACK is a candidate mitigation.
+early-packet detectors; re-arming on every SYN without ACK is a candidate mitigation. Removing the termination
+features themselves (FIN count, RST count, both, and both with the packet counts; E18, five seeds, both populations,
+S7) changes the cross-dataset mean by at most $0.03$, and no change is significant after Holm correction (16 tests
+per population): the models do not rely on these counts for transfer, so the evasion path concerns flow boundaries,
+not the use of termination features. We have not tested it against a trained detector with crafted traffic.
 
 % ------------------------------------------------------------------------------------------------
 \section{Discussion}
@@ -1413,7 +1425,8 @@ are the public releases cited in \cref{sec:datasets}. Supplementary files cited 
   \item[S3] \path{results/r1a_scores/r1a_numbers.txt}: recall against unsupervised baselines;
   \item[S4] \path{results/r1a_scores/e12_matched_fpr.txt}: matched-FPR recall;
   \item[S5] \path{results/r2_natural_ablation/r2_numbers.txt}: ablation on the natural populations;
-  \item[S6] \path{revision/analyses.txt}: derived analyses, including coverage-adjusted recall.
+  \item[S6] \path{revision/analyses.txt}: derived analyses, including coverage-adjusted recall;
+  \item[S7] \path{results/r6c_families/r6c_numbers.txt}: shared-family transfer and termination ablation.
 \end{itemize}
 \texttt{revision/check\_numbers.py} recomputes the numbers quoted in the text from the archived tables.
 

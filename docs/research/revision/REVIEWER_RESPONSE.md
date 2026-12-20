@@ -120,8 +120,9 @@ archived results), DONE (new analysis of archived results), R6 (code ready and t
 - **Coverage table mixed denominators.** Valid: coverage used all families, conditional recall only those with a
   per-family estimate. FIXED: coverage, conditional and end-to-end recall now use the same estimable families
   (`analyses.py` [17], `coverage_adjusted_recall.csv`); the sampled-mix recall is kept as a separate column. IoT-23
-  W=5 conditional recall is 77% (was 81%). The missing families (IoT-23 other malware, CSE infiltration) need per-family
-  recall: R6c (natural population, `evaluate` now records recall for every label with at least 20 flows).
+  W=5 conditional recall is 77% (was 81%). DONE (R6c): the natural-population calibration was rerun with per-family
+  recall for every label (it reproduces E9 to within 0.0004 ROC-AUC), so the table now covers all families,
+  including IoT-23 other malware and CSE infiltration (IoT-23 W=5: 77% conditional, 0.8% end-to-end).
 - **Bootstrap CIs only for single detectors, not for contrasts.** Valid. R6a (E13): paired capture-level bootstrap
   of ablation effects (size, os_fingerprint, timing) and of representation contrasts (W5 vs flows, W5 vs W10);
   captures are grouped by day (CSE per-host files) so dependent files are resampled together.
@@ -133,10 +134,15 @@ archived results), DONE (new analysis of archived results), R6 (code ready and t
 - **Population dependence is shown, not tested.** Valid. R6b (E14): train on the fixed population, test on the
   natural one, and the reverse (`compare --test-inputs`; in-domain rows only on flows disjoint from the training
   table).
-- **Attack-composition shift confounds network shift.** Valid. R6c (E15): `compare --shared-families` trains and
-  tests each pair on benign plus the attack labels both datasets share.
+- **Attack-composition shift confounds network shift.** Valid. DONE (R6c, E15, 5 seeds, both populations):
+  training and testing each pair on benign plus only the shared attack labels does not close the gap (fixed
+  population: cross-dataset mean -0.06, -0.005, -0.07, -0.06 at W1/W5/W10/flows; natural +0.02, -0.05, -0.02, +0.07).
+  7 of 24 (fixed) and 8 of 24 (natural) direction cells change significantly after Holm, only 2 upwards in each.
+  Added to Sec. thresholds and families (S7).
 - **Termination-based evasion is asserted, not measured.** Partly valid; the abstract and conclusion now call it a
-  potential evasion path. R6c (E18): ablation of FIN, RST, both, and both with packet counts. An adversarial replay
+  potential evasion path. DONE (R6c, E18): removing FIN, RST, both, or both with packet counts changes the
+  cross-dataset mean by at most 0.03; nothing is significant after Holm (16 tests per population). The models do not
+  use these counts for transfer; the evasion path concerns flow boundaries. Added to Sec. mechanisms summary. An adversarial replay
   (E25) needs the kernel code and is outside the public repository: DECLINED for this revision.
 - **Label policies may not add up.** Valid. R6d (E17): variant `both` (exactly the union of removals and additions;
   unit-tested) and the 40 B extreme for the ambiguous CSE flows (variant F). PC step documented.
@@ -167,10 +173,10 @@ that drives it, timing). Appendix tables no longer float into the references (`\
 | E12 matched FPR | DONE | archived scores suffice (S4) |
 | E13 paired bootstrap | R6a | needs ablated-model scores |
 | E14 cross-population test | R6b | |
-| E15 shared families | R6c | |
+| E15 shared families | DONE (R6c) | gap not closed; S7 |
 | E16 capture-disjoint in-domain | DECLINED | cross-dataset tests are already disjoint in network and capture; in-domain numbers are not a main claim |
 | E17 label union / 40 B extreme | R6d | PC step + Kaggle |
-| E18 termination ablation | R6c | |
+| E18 termination ablation | DONE (R6c) | no significant effect; S7 |
 | E19, E20 | DECLINED (future work) | outside the scope of the stated research questions |
 | E21 per-family transfer | DONE descriptively | `analysis_families.csv` of R1a/R1b |
 | E22–E24 | DECLINED (future work / limitation) | need a fourth network or live traffic (planned: UNSW-NB15 as a fourth test network, January 2027) |

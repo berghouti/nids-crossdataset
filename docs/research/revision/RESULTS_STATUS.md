@@ -47,10 +47,11 @@ BLOCKED = cannot be run with the available data · INVALIDATED = earlier claim w
 | Fourth dataset, timeout sensitivity, multi-window | not planned | – |
 | Matched-FPR recall vs target-benign baselines (E12) | COMPLETED (archived R1 scores, 10 seeds, 144 tests) | r1a_scores/e12_matched_fpr.txt |
 | Coverage table, consistent denominators | CORRECTED (IoT-23 W5 conditional 0.77, was 0.81) | analyses.txt [17] |
-| Coverage of IoT-23 other malware / CSE infiltration | PENDING R6c (natural) | – |
+| Coverage of IoT-23 other malware / CSE infiltration | COMPLETED (R6c natural rerun; all families in Table coverage) | analyses.txt [17] |
 | Paired capture bootstrap of contrasts (E13) | PENDING R6a | – |
 | Strictly chronological target split (E11) | PENDING R6b | – |
 | Cross-population test (E14) | PENDING R6b | – |
-| Shared-family transfer (E15), termination ablation (E18) | PENDING R6c | – |
+| Shared-family transfer (E15) | COMPLETED (R6c; gap not closed) | r6c_families/r6c_numbers.txt |
+| Termination-feature ablation (E18) | COMPLETED (R6c; max 0.03, none significant) | r6c_numbers.txt |
 | Label union and 40 B extreme (E17) | PENDING R6d (PC step first) | – |
 
