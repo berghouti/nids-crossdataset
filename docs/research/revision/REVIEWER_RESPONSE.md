@@ -123,9 +123,11 @@ archived results), DONE (new analysis of archived results), R6 (code ready and t
   W=5 conditional recall is 77% (was 81%). DONE (R6c): the natural-population calibration was rerun with per-family
   recall for every label (it reproduces E9 to within 0.0004 ROC-AUC), so the table now covers all families,
   including IoT-23 other malware and CSE infiltration (IoT-23 W=5: 77% conditional, 0.8% end-to-end).
-- **Bootstrap CIs only for single detectors, not for contrasts.** Valid. R6a (E13): paired capture-level bootstrap
-  of ablation effects (size, os_fingerprint, timing) and of representation contrasts (W5 vs flows, W5 vs W10);
-  captures are grouped by day (CSE per-host files) so dependent files are resampled together.
+- **Bootstrap CIs only for single detectors, not for contrasts.** Valid. DONE (R6a, E13, 5 seeds, 1,000 draws,
+  capture days resampled: CIC 5, CSE 10, IoT-23 16 units, paired across compared models). Augmentation gain excludes
+  zero in 16/18 direction cells; only 13/54 direction-level ablation effects do (including CIC→IoT size on full flows,
+  +0.45 [0.09, 0.72], and CIC→IoT timing at W5, -0.61); representation contrasts 2/6 (W5 vs flows) and 1/6 (W5 vs
+  W10). Added to Statistical conclusion validity (S9).
   `scores_analysis.py` implements it (scores sorted once, weighted ROC-AUC in O(n) per draw; verified against scikit-learn).
 - **Temporal overlap of the target adaptation pool and the test set.** Partly valid: the split is temporal per
   (capture, label), so benign adaptation flows can be later than attack test flows. Threats (iii) now restricts the
@@ -175,7 +177,7 @@ that drives it, timing). Appendix tables no longer float into the references (`\
 |---|---|---|
 | E11 chronological split | DONE (R6b) | family-level results unchanged; S8 |
 | E12 matched FPR | DONE | archived scores suffice (S4) |
-| E13 paired bootstrap | R6a | needs ablated-model scores |
+| E13 paired bootstrap | DONE (R6a) | gain robust, most direction-level ablation effects not; S9 |
 | E14 cross-population test | DONE (R6b) | training population matters; S8 |
 | E15 shared families | DONE (R6c) | gap not closed; S7 |
 | E16 capture-disjoint in-domain | DECLINED | cross-dataset tests are already disjoint in network and capture; in-domain numbers are not a main claim |

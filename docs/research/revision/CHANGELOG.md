@@ -1,5 +1,9 @@
 # Changelog (revision 2, second review)
 
+## R6a results (2026-12-20)
+- `results/r6a_paired/` (analysis CSVs; score parquets not archived) and `r6a_numbers.py`/`.txt`.
+- Paper: paired capture-level bootstrap in Statistical conclusion validity, supplementary S9; check_numbers 58/58.
+
 ## R6b results (2026-12-20)
 - `results/r6b_chrono_pop/` (E14 compare results, E11 analysis CSVs; score parquets not archived) and
   `r6b_numbers.py`/`.txt`.

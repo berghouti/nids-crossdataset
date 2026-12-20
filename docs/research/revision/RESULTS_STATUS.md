@@ -48,7 +48,7 @@ BLOCKED = cannot be run with the available data · INVALIDATED = earlier claim w
 | Matched-FPR recall vs target-benign baselines (E12) | COMPLETED (archived R1 scores, 10 seeds, 144 tests) | r1a_scores/e12_matched_fpr.txt |
 | Coverage table, consistent denominators | CORRECTED (IoT-23 W5 conditional 0.77, was 0.81) | analyses.txt [17] |
 | Coverage of IoT-23 other malware / CSE infiltration | COMPLETED (R6c natural rerun; all families in Table coverage) | analyses.txt [17] |
-| Paired capture bootstrap of contrasts (E13) | PENDING R6a | – |
+| Paired capture bootstrap of contrasts (E13) | COMPLETED (R6a; aug 16/18, ablation 13/54 exclude zero) | r6a_paired/r6a_numbers.txt |
 | Strictly chronological target split (E11) | COMPLETED (R6b; CSE/IoT unchanged, CIC composition changes, family AUCs unchanged) | r6b_chrono_pop/r6b_numbers.txt |
 | Cross-population test (E14) | COMPLETED (R6b; 6/8 significant, both signs) | r6b_numbers.txt |
 | Shared-family transfer (E15) | COMPLETED (R6c; gap not closed) | r6c_families/r6c_numbers.txt |

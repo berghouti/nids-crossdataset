@@ -1,0 +1,118 @@
+====================================================================================================
+[E13a] Variant minus source model, per direction: mean over seeds and capture-level 95% interval
+    table              contrast dir   diff  boot_lo  boot_hi ci  boot_units
+ early_w5           remove size S>C -0.070   -0.095    0.027  0           5
+ early_w5 remove os_fingerprint S>C  0.034    0.005    0.173  +           5
+ early_w5         remove timing S>C -0.049   -0.176    0.013  0           5
+ early_w5                   aug S>C  0.097    0.022    0.155  +           5
+ early_w5           remove size I>C -0.264   -0.337    0.147  0           5
+ early_w5 remove os_fingerprint I>C  0.016   -0.157    0.057  0           5
+ early_w5         remove timing I>C -0.092   -0.136    0.032  0           5
+ early_w5                   aug I>C  0.098    0.036    0.255  +           5
+ early_w5           remove size C>S -0.006   -0.066    0.069  0          10
+ early_w5 remove os_fingerprint C>S  0.002   -0.013    0.035  0          10
+ early_w5         remove timing C>S -0.009   -0.035    0.022  0          10
+ early_w5                   aug C>S  0.126    0.009    0.288  +          10
+ early_w5           remove size I>S  0.114   -0.144    0.298  0          10
+ early_w5 remove os_fingerprint I>S -0.017   -0.055    0.071  0          10
+ early_w5         remove timing I>S  0.023   -0.176    0.200  0          10
+ early_w5                   aug I>S  0.513    0.337    0.725  +          10
+ early_w5           remove size C>I -0.247   -0.499   -0.082  -          16
+ early_w5 remove os_fingerprint C>I  0.037    0.003    0.136  +          16
+ early_w5         remove timing C>I -0.613   -0.746   -0.075  -          16
+ early_w5                   aug C>I  0.070    0.013    0.252  +          16
+ early_w5           remove size S>I -0.056   -0.101    0.024  0          16
+ early_w5 remove os_fingerprint S>I -0.265   -0.556    0.227  0          16
+ early_w5         remove timing S>I  0.016   -0.076    0.188  0          16
+ early_w5                   aug S>I  0.071    0.020    0.260  +          16
+early_w10           remove size S>C -0.111   -0.149    0.089  0           5
+early_w10 remove os_fingerprint S>C  0.012   -0.039    0.221  0           5
+early_w10         remove timing S>C -0.005   -0.169   -0.000  -           5
+early_w10                   aug S>C  0.044   -0.153    0.200  0           5
+early_w10           remove size I>C -0.138   -0.173    0.022  0           5
+early_w10 remove os_fingerprint I>C  0.104   -0.073    0.137  0           5
+early_w10         remove timing I>C -0.153   -0.189    0.004  0           5
+early_w10                   aug I>C  0.179    0.007    0.198  +           5
+early_w10           remove size C>S -0.047   -0.060   -0.025  -          10
+early_w10 remove os_fingerprint C>S -0.024   -0.091    0.032  0          10
+early_w10         remove timing C>S -0.113   -0.297    0.022  0          10
+early_w10                   aug C>S  0.044    0.024    0.065  +          10
+early_w10           remove size I>S  0.012   -0.056    0.043  0          10
+early_w10 remove os_fingerprint I>S  0.079    0.027    0.209  +          10
+early_w10         remove timing I>S -0.093   -0.370    0.221  0          10
+early_w10                   aug I>S  0.384    0.129    0.697  +          10
+early_w10           remove size C>I  0.193   -0.001    0.529  0          16
+early_w10 remove os_fingerprint C>I  0.038   -0.025    0.071  0          16
+early_w10         remove timing C>I -0.421   -0.542   -0.013  -          16
+early_w10                   aug C>I  0.215    0.006    0.609  +          16
+early_w10           remove size S>I  0.004   -0.091    0.092  0          16
+early_w10 remove os_fingerprint S>I -0.262   -0.559    0.035  0          16
+early_w10         remove timing S>I -0.076   -0.267    0.030  0          16
+early_w10                   aug S>I  0.044    0.008    0.205  +          16
+    flows           remove size S>C  0.009   -0.039    0.182  0           5
+    flows remove os_fingerprint S>C  0.016   -0.010    0.158  0           5
+    flows         remove timing S>C  0.041    0.025    0.159  +           5
+    flows                   aug S>C  0.141    0.131    0.249  +           5
+    flows           remove size I>C -0.130   -0.188    0.300  0           5
+    flows remove os_fingerprint I>C  0.019   -0.205    0.047  0           5
+    flows         remove timing I>C  0.045   -0.087    0.095  0           5
+    flows                   aug I>C  0.263    0.004    0.298  +           5
+    flows           remove size C>S -0.067   -0.099   -0.031  -          10
+    flows remove os_fingerprint C>S  0.054   -0.008    0.135  0          10
+    flows         remove timing C>S -0.030   -0.079    0.016  0          10
+    flows                   aug C>S  0.085    0.004    0.197  +          10
+    flows           remove size I>S  0.133    0.012    0.287  +          10
+    flows remove os_fingerprint I>S  0.087   -0.080    0.193  0          10
+    flows         remove timing I>S -0.045   -0.102   -0.007  -          10
+    flows                   aug I>S  0.565    0.236    0.878  +          10
+    flows           remove size C>I  0.445    0.093    0.721  +          16
+    flows remove os_fingerprint C>I -0.097   -0.226    0.055  0          16
+    flows         remove timing C>I -0.166   -0.349    0.122  0          16
+    flows                   aug C>I  0.164   -0.139    0.433  0          16
+    flows           remove size S>I  0.094   -0.144    0.422  0          16
+    flows remove os_fingerprint S>I -0.026   -0.097    0.051  0          16
+    flows         remove timing S>I  0.011   -0.014    0.062  0          16
+    flows                   aug S>I  0.156    0.023    0.451  +          16
+
+Directions whose interval excludes zero (+ above, - below), out of 6:
+table                     early_w10      early_w5         flows
+contrast                                                       
+aug                    5/6  (+5 -0)  6/6  (+6 -0)  5/6  (+5 -0)
+remove os_fingerprint  1/6  (+1 -0)  2/6  (+2 -0)  0/6  (+0 -0)
+remove size            1/6  (+0 -1)  1/6  (+0 -1)  3/6  (+2 -1)
+remove timing          2/6  (+0 -2)  1/6  (+0 -1)  2/6  (+1 -1)
+
+====================================================================================================
+[E13b] Representation contrasts on aligned rows (same flows), per direction
+
+analysis_paired_early_w5_vs_flows.csv:
+variant         contrast dir   diff  boot_lo  boot_hi ci  boot_units
+    src early_w5 - flows S>C  0.097    0.073    0.217  +           5
+    aug early_w5 - flows S>C  0.046    0.001    0.145  +           5
+    src early_w5 - flows I>C  0.216   -0.082    0.293  0           5
+    aug early_w5 - flows I>C  0.043   -0.007    0.111  0           5
+    src early_w5 - flows C>S -0.027   -0.059    0.001  0          10
+    aug early_w5 - flows C>S  0.014   -0.009    0.040  0          10
+    src early_w5 - flows I>S  0.012   -0.158    0.125  0          10
+    aug early_w5 - flows I>S -0.040   -0.078    0.003  0          10
+    src early_w5 - flows C>I  0.443    0.046    0.700  +          16
+    aug early_w5 - flows C>I  0.349    0.031    0.457  +          16
+    src early_w5 - flows S>I  0.075   -0.139    0.367  0          16
+    aug early_w5 - flows S>I -0.011   -0.056    0.033  0          16
+excluding zero: {'aug': '2/6 (+2 -0)', 'src': '2/6 (+2 -0)'}
+
+analysis_paired_early_w5_vs_early_w10.csv:
+variant             contrast dir   diff  boot_lo  boot_hi ci  boot_units
+    src early_w5 - early_w10 S>C  0.044    0.021    0.126  +           5
+    aug early_w5 - early_w10 S>C  0.092    0.009    0.294  +           5
+    src early_w5 - early_w10 I>C  0.127   -0.261    0.191  0           5
+    aug early_w5 - early_w10 I>C  0.048   -0.104    0.075  0           5
+    src early_w5 - early_w10 C>S -0.038   -0.121    0.033  0          10
+    aug early_w5 - early_w10 C>S  0.044   -0.007    0.107  0          10
+    src early_w5 - early_w10 I>S -0.140   -0.284    0.026  0          10
+    aug early_w5 - early_w10 I>S -0.011   -0.055    0.029  0          10
+    src early_w5 - early_w10 C>I  0.165   -0.056    0.480  0          16
+    aug early_w5 - early_w10 C>I  0.021   -0.016    0.127  0          16
+    src early_w5 - early_w10 S>I -0.032   -0.141    0.046  0          16
+    aug early_w5 - early_w10 S>I -0.005   -0.037    0.018  0          16
+excluding zero: {'aug': '1/6 (+1 -0)', 'src': '1/6 (+1 -0)'}

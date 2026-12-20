@@ -214,6 +214,15 @@ g5 = chr5[chr5.model == "lgbm"].pivot_table(index=["target", "source", "seed"], 
 checks += [("E11 CSE W5 aug gain chrono", "gain in ROC-AUC is ${v}$",
             (g5["aug"] - g5["src"]).loc["S"].mean(), "{:.3f}")]
 
+# R6a / E13: paired capture-level bootstrap
+R6A = R / "r6a_paired"
+pb = pd.concat([pd.read_csv(R6A / t / "analysis_paired_bootstrap.csv") for t in ("early_w5", "early_w10", "flows")])
+excl = (pb.boot_lo > 0) | (pb.boot_hi < 0)
+isaug = pb.contrast == "aug - src"
+assert len(pb) == 72
+checks += [("E13 aug gain excludes zero", "excludes zero in {v} of the 18", excl[isaug].sum(), "{:.0f}"),
+           ("E13 ablation effects exclude zero", "only {v} of 54", excl[~isaug].sum(), "{:.0f}")]
+
 for cid, pattern, val, fmt in checks:
     s = fmt.format(val).replace(",", "{,}")
     needle = pattern.format(v=s)
