@@ -162,11 +162,21 @@ checks += [("E12 enterprise wins 0.5%", "in all {v} direction cells", win[0.005]
 cov = pd.read_csv(ROOT / "revision" / "coverage_adjusted_recall.csv").set_index(["target", "table", "operating_point"])
 c5 = cov.loc[("I", "early_w5", "augment_benign")]
 assert abs(c5.coverage_estimable * c5.cond_recall_weighted - c5.end_to_end_recall_estimable) < 1e-9
-checks += [("tab:coverage IoT W5 conditional", "recognises ${v}\\%$", 100 * c5.cond_recall_weighted, "{:.0f}"),
+c10 = cov.loc[("I", "early_w10", "augment_benign")]
+checks += [("tab:coverage IoT W5 conditional", "recognises ${v}\\%$", 100 * c5.cond_recall_weighted, "{:.1f}"),
+           ("tab:coverage IoT W5 end-to-end", "an estimated ${v}\\%$", 100 * c5.end_to_end_recall_estimable, "{:.2f}"),
+           ("tab:coverage IoT W10 conditional", "the two figures are ${v}\\%$", 100 * c10.cond_recall_weighted,
+            "{:.1f}"),
+           ("tab:coverage IoT W10 end-to-end", "$54.7\\%$ and ${v}\\%$", 100 * c10.end_to_end_recall_estimable,
+            "{:.2f}"),
+           ("tab:coverage CIC W5 achieved FPR", "${v}\\%$ on \\cic, $1.10",
+            100 * cov.loc[("C", "early_w5", "augment_benign")].fpr, "{:.2f}"),
+           ("tab:coverage IoT W5 achieved FPR", "$1.10\\%$ on \\cse, ${v}\\%$ on \\iot",
+            100 * c5.fpr, "{:.2f}"),
            ("tab:coverage CSE W10 end-to-end", "$83\\%$ & $0.36$ & ${v}$",
             cov.loc[("S", "early_w10", "augment_benign")].end_to_end_recall_estimable, "{:.2f}")]
 
-# R6c: E15 shared families and E18 termination ablation (5 seeds)
+# R6c: E15 shared families and E17 termination ablation (interim label E18) (5 seeds)
 R6 = R / "r6c_families"
 r6 = {p: pd.concat([pd.read_csv(R6 / p / "compare" / t / "results.csv").assign(table=t) for t in TABLES])
       for p in ("fixed", "natural")}
@@ -181,7 +191,7 @@ checks += [("E15 fixed W5 shared-only change", "$-0.06$, ${v}$, $-0.07$",
             r6cross("fixed", "early_w5", "E15_family") - r6cross("fixed", "early_w5", "E1_matrix"), "{:.3f}"),
            ("E15 natural flows change", "$-0.02$ and ${v}$, the last",
             r6cross("natural", "flows", "E15_family") - r6cross("natural", "flows", "E1_matrix"), "{:+.2f}"),
-           ("E18 max |termination effect|", "changes the cross-dataset mean by at most ${v}$",
+           ("E17 max |termination effect|", "changes the cross-dataset mean by at most ${v}$",
             max(abs(r6cross(p, t, "E6_ablation", f) - r6cross(p, t, "E1_matrix")) for p in r6 for t in TABLES
                 for f in ("-fin", "-rst", "-termination", "-termination_volume")), "{:.2f}")]
 
@@ -227,7 +237,21 @@ checks += [("E13 aug gain excludes zero", "excludes zero in {v} of the 18", excl
 r4txt = (R / "r4_labelvar" / "r4_numbers.txt").read_text().split("# Revision 2 (R6d)")[1]
 ctr = pd.read_fwf(__import__("io").StringIO(r4txt.split("## Contrasts")[1].split("\n\n")[1]))
 emd = ctr[ctr.contrast == "E - D"].delta_cross6.abs().max()
-checks += [("R6d E vs D max |delta|", "equals D's within ${v}$", emd, "{:.3f}")]
+checks += [("R6d E vs D max |delta|", "at most ${v}$ (at $W", emd, "{:.4f}")]
+fd = ctr[(ctr.contrast == "F - D") & (ctr.table == "early_w5")].iloc[0]
+ia = ctr[(ctr.contrast == "[(B-A)+(C-A)]") & (ctr.table == "early_w5")].iloc[0]
+checks += [("R6d F-D at W5", "difference F$-$D is ${v}$", fd.delta_cross6, "{:+.4f}"),
+           ("R6d F-D Holm p", "$p={v}$), a separate question", fd.p_holm, "{:.4f}"),
+           ("R6d interaction at W5", "$E-B-C+A$ is ${v}$", ia.delta_cross6, "{:+.4f}"),
+           ("R6d interaction Holm p", "$p={v}$).", ia.p_holm, "{:.4f}")]
+
+# E12 audit: IoT robust z at matched FPR, and the degenerate (constant-difference) comparisons
+e12 = pd.read_csv(R / "r1a_scores" / "e12_matched_fpr.csv")
+checks += [("E12 degenerate comparisons", "Of the 144 comparisons, {v} are degenerate", e12.degenerate.sum(), "{:.0f}")]
+e12txt = (R / "r1a_scores" / "e12_matched_fpr.txt").read_text()
+rz = [ln.split() for ln in e12txt.splitlines() if ln.strip().startswith("robustz")]
+checks += [("E12 IoT robust z at 0.1%", "detects ${v}\\%$ at a matched $0.1\\%$", 100 * float(rz[1][3]), "{:.1f}"),
+           ("E12 IoT robust z at 1%", "and ${v}\\%$ at $0.5\\%$ and $1\\%$", 100 * float(rz[1][5]), "{:.1f}")]
 
 # E11 matched-1%-FPR recall, chronological vs our split (5 seeds), augmented LightGBM
 def r11(t: str, tgt: str, chrono: bool) -> float:
@@ -247,6 +271,14 @@ dirs = pd.read_csv(R / "r2_natural_ablation" / "r2_effects_by_direction.csv")
 q = dirs[(dirs.table == "flows") & (dirs.removed == "size") & ~dirs.pair.isin(["C>I", "S>I"])]
 checks += [("S5 flows size other four dirs", "lose (${v}$ on average", q.natural.mean(), "{:+.3f}")]
 
+# E11 follow-up (S11): seed and capture-unit intervals of the IoT W5 change, and the common-mix recall
+e11 = pd.read_csv(ROOT / "revision" / "e11_recall_change.csv").set_index(["table", "target"])
+i5, c5m = e11.loc[("early_w5", "I")], e11.loc[("early_w5", "C")]
+checks += [("S11 IoT W5 change seed lo", "seed interval $[{v}, +6.3]$", 100 * i5.seed_lo, "{:.1f}"),
+           ("S11 IoT W5 change boot lo", "bootstrap interval $[{v}, +5.3]$", 100 * i5.boot_lo, "{:.1f}"),
+           ("S11 IoT W5 common mix chrono", "drop ($39.8\\to{v}\\%$)", 100 * i5.recall_chrono_mix, "{:.1f}"),
+           ("S11 CIC W5 common mix", "unchanged (${v}$ vs.", 100 * c5m.recall_original_mix, "{:.1f}")]
+
 for cid, pattern, val, fmt in checks:
     s = fmt.format(val).replace(",", "{,}")
     needle = pattern.format(v=s)
@@ -255,3 +287,4 @@ for cid, pattern, val, fmt in checks:
     print(f"{'PASS' if ok else 'FAIL'}  {cid:38s} expected '{needle}'")
 print(f"\n{len(checks) - fail}/{len(checks)} checks pass")
 sys.exit(1 if fail else 0)
+

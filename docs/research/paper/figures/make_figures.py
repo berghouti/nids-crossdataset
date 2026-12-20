@@ -53,7 +53,11 @@ def fig_pairs() -> None:
     cmap = LinearSegmentedColormap.from_list("div", ["#ec4647", "#efefef", "#257de0", "#0f4a96"], N=256)
     norm = TwoSlopeNorm(vmin=0.2, vcenter=0.5, vmax=1.0)
     fig, ax = plt.subplots(figsize=(W * 0.62, 1.75))
-    ax.imshow(m, cmap=cmap, norm=norm, aspect="auto")
+    im = ax.imshow(m, cmap=cmap, norm=norm, aspect="auto")
+    cb = fig.colorbar(im, ax=ax, fraction=0.035, pad=0.02, ticks=[0.2, 0.5, 0.75, 1.0])
+    cb.ax.tick_params(labelsize=6.5, length=2)
+    cb.outline.set_visible(False)
+    cb.set_label("ROC-AUC (0.5 = chance)", fontsize=6.5, color=INK2)
     for i in range(m.shape[0]):
         for j in range(m.shape[1]):
             v = m[i, j]
@@ -134,11 +138,15 @@ def fig_models() -> None:
                         mec="#ffffff", mew=0.8, label=lab if i == 0 else None)
     ax.axvline(0, color=INK2, lw=0.8)
     ax.set_yticks(range(len(rows)), [r[0] for r in rows])
-    ax.invert_yaxis()
+    ax.set_ylim(len(rows) + 0.6, -0.6)  # inverted, with room for the side labels below the last row
     ax.tick_params(axis="y", length=0)
     ax.spines["left"].set_visible(False)
     ax.grid(axis="x", color=GRID, lw=0.6)
     ax.set_xlabel("$\\Delta$ cross-dataset ROC-AUC without os_fingerprint")
+    ax.text(0.02, 0.01, "removal hurt\nmean transfer", transform=ax.transAxes, fontsize=6.5, color=INK2,
+            ha="left", va="bottom")
+    ax.text(0.98, 0.01, "removal improved\nmean transfer", transform=ax.transAxes, fontsize=6.5, color=INK2,
+            ha="right", va="bottom")
     ax.legend(loc="lower center", ncol=2, bbox_to_anchor=(0.5, 1.0))
     fig.tight_layout()
     fig.savefig(HERE / "fig_models.pdf")

@@ -62,8 +62,14 @@ for base in ["iforest", "robustz"]:
         bb = b[(b.model == base) & (b.table == t) & (b.target == h.target.iloc[0])].set_index("seed")
         for c in ["roc_auc", "rec_calthr"]:
             d = (h.set_index("seed")[c] - bb[c]).dropna()
+            # degenerate (constant per-seed difference): exact two-sided sign test instead of the t-test (audit)
+            if d.std() <= 1e-9 * max(1.0, abs(d.mean())):
+                k = int((d > 0).sum()) if d.mean() > 0 else int((d < 0).sum())
+                p = stats.binomtest(k, len(d), 0.5).pvalue if d.mean() != 0 else 1.0
+            else:
+                p = stats.ttest_1samp(d, 0).pvalue
             res.append({"baseline": base, "table": t, "dir": dr, "metric": c, "aug": h[c].mean(), "base": bb[c].mean(),
-                        "delta": d.mean(), "seeds_pos": f"{(d > 0).sum()}/{len(d)}", "p": stats.ttest_1samp(d, 0).pvalue})
+                        "delta": d.mean(), "seeds_pos": f"{(d > 0).sum()}/{len(d)}", "p": p})
 r = pd.DataFrame(res)
 r["p_holm"] = holm(r.p.to_numpy())
 print(r.round(4).to_string(index=False))

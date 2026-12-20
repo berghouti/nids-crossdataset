@@ -48,10 +48,20 @@ for t in TABLES:
             common = a.index.intersection(b.index)
             for m in FPRS:
                 dd = (a.loc[common, m] - b.loc[common, m]).astype(float)
-                p = stats.ttest_1samp(dd, 0).pvalue if dd.std() > 0 else (0.0 if dd.mean() != 0 else 1.0)
+                # Degenerate comparisons (audit): when the per-seed differences are constant up to floating-point
+                # noise, the t statistic is meaningless (scipy returns a near-zero p from catastrophic cancellation,
+                # and the original code assigned p = 0 to an exactly constant nonzero difference). Conservative rule:
+                # such rows are flagged and tested with the exact two-sided sign test instead (10/10 same sign ->
+                # p = 2 * 0.5**10 = 0.00195; fewer -> larger).
+                degenerate = bool(dd.std() <= 1e-9 * max(1.0, abs(dd.mean())))
+                if degenerate:
+                    k = int((dd > 0).sum()) if dd.mean() > 0 else int((dd < 0).sum())
+                    p = stats.binomtest(k, len(dd), 0.5).pvalue if dd.mean() != 0 else 1.0
+                else:
+                    p = stats.ttest_1samp(dd, 0).pvalue
                 tests.append({"table": t, "dir": f"{src}>{tg}", "baseline": bl, "fpr": m.split("@")[1],
                               "aug": a.loc[common, m].mean(), "base": b.loc[common, m].mean(), "delta": dd.mean(),
-                              "seeds_pos": f"{int((dd > 0).sum())}/{len(dd)}", "p": p})
+                              "seeds_pos": f"{int((dd > 0).sum())}/{len(dd)}", "degenerate": degenerate, "p": p})
 s = pd.concat(summ)
 print("## Mean over sources and seeds per target: ROC-AUC, pAUC(1%), recall at matched test FPR, and the operational"
       " point (threshold on 8,000 target benign flows: recall / achieved FPR)\n")
@@ -60,6 +70,9 @@ tt = pd.DataFrame(tests)
 tt["p_holm"] = holm(tt.p.fillna(1.0).to_numpy())
 print("\n## Augmented LightGBM minus baseline, recall at matched FPR, paired by seed (Holm over all rows)\n")
 print(tt.round(4).to_string(index=False))
+print(f"\nDegenerate (constant per-seed difference) comparisons, tested with the exact sign test: "
+      f"{int(tt.degenerate.sum())} of {len(tt)}")
+print(tt[tt.degenerate].round(4).to_string(index=False))
 print("\n## Count of direction x representation cells where augmentation beats BOTH baselines (Holm < 0.05)\n")
 for f in ("0.001", "0.005", "0.01"):
     x = tt[tt.fpr == f]

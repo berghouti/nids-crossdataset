@@ -1,0 +1,71 @@
+[1] augmented LightGBM (large), recall at a matched 1% test FPR (interpolated), mean over the two sources; change = chrono - original, paired by seed (5 seeds, 95% t-interval)
+
+   table target  recall_original  recall_chrono  change  seed_lo  seed_hi seeds_neg  n_test_original  n_test_chrono
+early_w5      C           0.1616         0.0175 -0.1441  -0.1842  -0.1040       5/5           202766         192624
+early_w5      S           0.5295         0.5351  0.0056  -0.0130   0.0242       2/5           272659         258998
+early_w5      I           0.3785         0.2652 -0.1133  -0.2897   0.0632       4/5            58239          55315
+   flows      C           0.1987         0.0032 -0.1955  -0.2025  -0.1884       5/5           202766         192624
+   flows      S           0.4805         0.4865  0.0060  -0.0062   0.0182       2/5           272659         258998
+   flows      I           0.4106         0.4137  0.0031  -0.0139   0.0201       1/5            58239          55315
+
+[2] joint capture-unit bootstrap of the change (1000 draws, percentile 95%; same draw for both splits, all seeds and both sources)
+
+   table target  units_common  rows_outside_common_original  rows_outside_common_chrono  valid_draws  discarded_one_class  boot_lo  boot_hi
+early_w5      C             5                             0                           0          992                    8  -0.1707   0.5475
+early_w5      S            10                             0                           0         1000                    0  -0.0120   0.0149
+early_w5      I            16                             0                           0         1000                    0  -0.2029   0.0528
+   flows      C             5                             0                           0          992                    8  -0.4494   0.4370
+   flows      S            10                             0                           0         1000                    0  -0.0072   0.0188
+   flows      I            16                             0                           0         1000                    0  -0.0164   0.0421
+
+[3] family recall at each split's own 1% test-FPR threshold (mean over sources and seeds)
+
+   table target        family  support_original  support_chrono  recall_original  recall_chrono  shared
+early_w5      C     botnet_c2               185               0           0.0059            NaN   False
+early_w5      C    bruteforce              1738             391           0.4999         0.5000    True
+early_w5      C          ddos             15747           59838           0.0181         0.0143    True
+early_w5      C           dos              6287               0           0.0070            NaN   False
+early_w5      C       exploit                 1               1           0.0000         0.0000   False
+early_w5      C  infiltration                 2               0           0.2000            NaN   False
+early_w5      C      portscan             37550               0           0.2330            NaN   False
+early_w5      C    web_attack                48               0           0.0000            NaN   False
+early_w5      S     botnet_c2             35732           33910           0.4957         0.4956    True
+early_w5      S    bruteforce             23550           22370           1.0000         1.0000    True
+early_w5      S          ddos             37706           35815           0.0867         0.1073    True
+early_w5      S           dos             10404            9863           0.9876         0.9813    True
+early_w5      S  infiltration             14137           13322           0.6759         0.6757    True
+early_w5      S    web_attack                72              63           0.4000         0.4111    True
+early_w5      I     botnet_c2              1372            1606           0.1042         0.1580    True
+early_w5      I          ddos             37541           35779           0.4033         0.2405    True
+early_w5      I       exploit              2188            2240           0.2225         0.1975    True
+early_w5      I malware_other              1149            1095           0.0008         0.0000    True
+early_w5      I      portscan              9204            8715           0.5133         0.4897    True
+   flows      C     botnet_c2               185               0           0.0054            NaN   False
+   flows      C    bruteforce              1738             391           0.5001         0.5000    True
+   flows      C          ddos             15747           59838           0.0000         0.0000    True
+   flows      C           dos              6287               0           0.0008            NaN   False
+   flows      C       exploit                 1               1           0.1000         0.0000   False
+   flows      C  infiltration                 2               0           0.3000            NaN   False
+   flows      C      portscan             37550               0           0.3021            NaN   False
+   flows      C    web_attack                48               0           0.2125            NaN   False
+   flows      S     botnet_c2             35732           33910           0.5031         0.5024    True
+   flows      S    bruteforce             23550           22370           1.0000         1.0000    True
+   flows      S          ddos             37706           35815           0.0177         0.0375    True
+   flows      S           dos             10404            9863           0.8432         0.8509    True
+   flows      S  infiltration             14137           13322           0.5270         0.5226    True
+   flows      S    web_attack                72              63           0.2903         0.2603    True
+   flows      I     botnet_c2              1372            1606           0.2129         0.2108    True
+   flows      I          ddos             37541           35779           0.4659         0.4764    True
+   flows      I       exploit              2188            2240           0.1972         0.2163    True
+   flows      I malware_other              1149            1095           0.0001         0.0002    True
+   flows      I      portscan              9204            8715           0.3220         0.3013    True
+
+    recall reweighted to one declared mix (original-split shares of the families with >= 20 test flows in both splits); omitted families as name(original/chrono support)
+
+   table target                                       shared_families                                                                                        omitted  recall_original_mix  recall_chrono_mix
+early_w5      C                                       bruteforce ddos botnet_c2(185/0) dos(6287/0) exploit(1/1) infiltration(2/0) portscan(37550/0) web_attack(48/0)               0.0660             0.0626
+early_w5      S botnet_c2 bruteforce ddos dos infiltration web_attack                                                                                                              0.5295             0.5353
+early_w5      I         botnet_c2 ddos exploit malware_other portscan                                                                                                              0.3983             0.2757
+   flows      C                                       bruteforce ddos botnet_c2(185/0) dos(6287/0) exploit(1/1) infiltration(2/0) portscan(37550/0) web_attack(48/0)               0.0497             0.0497
+   flows      S botnet_c2 bruteforce ddos dos infiltration web_attack                                                                                                              0.4806             0.4866
+   flows      I         botnet_c2 ddos exploit malware_other portscan                                                                                                              0.4116             0.4163

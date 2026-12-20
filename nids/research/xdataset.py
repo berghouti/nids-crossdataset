@@ -53,7 +53,7 @@ EARLY_GROUPS = {
     "volume": ["fwd_pkts", "bwd_pkts"],
     "timing": ["iat_min_us", "iat_max_us", "duration_us"],
     "flags": ["syn_cnt", "ack_cnt", "rst_cnt", "fin_cnt", "psh_cnt"],
-    # termination signals (revision E18): FIN and RST counts, alone and with the packet counts
+    # termination signals (paper E17; interim label E18): FIN and RST counts, alone and with the packet counts
     "fin": ["fin_cnt"],
     "rst": ["rst_cnt"],
     "termination": ["fin_cnt", "rst_cnt"],

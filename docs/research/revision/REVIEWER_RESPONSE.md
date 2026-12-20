@@ -248,3 +248,73 @@ All seven points were checked and are valid; all are FIXED.
   seed sentence now says E12 reuses the ten-seed scores; E11, E13–E15 and E17 use five.
 
 check_numbers: 64/64.
+
+## Revision checklist (80 checks, 2026-12-20; no retraining)
+
+Every item was checked against the archived outputs or the code before editing. Status: **fixed** (text/analysis
+changed), **added** (new analysis from existing scores), **qualified** (evidence missing, claim narrowed), or
+**not feasible** (needed data were not retained; stated in the paper).
+
+**Priority items**
+- #1 Budget: verified in `fit_and_score` (random 15% holdout of the concatenated source+target rows). Text says "10,000
+  supplied, about 8,500 expected in fitting"; baselines fit all 10,000; new Table `tab:budgets` (#45). Per-seed fitted
+  counts were not logged.
+- #2 Contamination/weight: "ten attack flows" and the total weight 1,000 are labelled nominal (≈8.5 attacks and ≈850
+  of the weight in the fitted part; before LightGBM class weighting).
+- #3 E11: described as a sensitivity re-split of the rows retained after the original 5% gap, within capture files;
+  not a network-wide chronology (Sec. 3.5, Sec. 7, Threats).
+- #4 Table 16: verified 198 CIC (web 190, infiltration 7, exploit 1) and 283 CSE (web) records excluded by the
+  ≥300-record rule; caption, definition and text corrected; sampled-mix column kept separate.
+- #5 Full-flow rule stated (idle/active timeout, or SYN without ACK after an observed FIN/RST); end-to-end recall is a
+  record-based estimate (Sec. 3.3 table, Sec. 8, App. C).
+- #6 Seeds: E3 (one fixed seed), E4 (one fixed split) and E5 (descriptive) separated from repeated fits.
+- #7 E12 described as linear interpolation on the test ROC; calibrated recall and achieved FPR shown next to it.
+- #8 CSE→IoT W5 os_fingerprint: bootstrap −0.265 [−0.556, +0.227] next to −0.248; deployment advice limited.
+- #9 DoS: 26,021 = all W=5 records before the eligibility filter; 25,605 = reached five packets or FIN/RST (416
+  records). Both stages now named.
+- #12 Dedup key (protocol, unordered endpoints, start second; keep-first) and both failure modes documented; not
+  quantifiable (keys not retained).
+- #23 Group lists by representation: not yet published as resolved lists (see open items); code patterns are in
+  `xdataset.py` (`EARLY_GROUPS`, `FLOW_GROUP_PATTERNS`).
+- #33 E12 audit: no comparison had exactly zero variance, but 4 of 144 had a constant per-seed difference (scipy
+  returned near-zero p from catastrophic cancellation). These are now flagged and tested with the exact sign test
+  (p = 0.002, Holm 0.047); counts unchanged (15/17/16 of 24). Under the strictest rule (p = 1) they would be 14/16/16;
+  both are reported. The same rule applied to S3 changes one Holm p (robust z, W1, C→I, a loss: 0.000 → 0.057); no
+  claim depends on it.
+- #45 Budget protocol table added. #47 Causal attribution to source attacks removed. #48 IoT robust z: 70.3% at 0.1%
+  and 72.2% at 0.5–1%. #54 Achieved FPR column in Table 16. #55 Stage difference and its assumption stated.
+- #63 B.3 renamed ("not supported by the aggregate analysis"); "refuted" removed; pooled subgroups acknowledged.
+
+**Revision/editorial items fixed**: #10 (per-day match counts, unmatched → unknown; tolerance/tie rule not in the
+archive), #13 (400k/300k driver caps; CIC/CSE training splits subsampled), #15 ("later within each capture and
+label"; overlap is in time, not duplicates), #17 (CIC test set differs between label releases, 203,479 vs 202,766; the
+earlier "identical" claim was wrong), #18, #19, #20 (reopen branch), #21, #25 (no time bound for the studied model),
+#26, #27 (threshold rule scope, order statistic, Fig. 1 labels), #28, #29, #30 (Extra Trees has no bootstrap, so
+"per-bootstrap" was wrong), #32 (0.0547, this family only), #34 (two bootstraps described, marginal intervals,
+1,000/1,000 valid draws), #36, #37 (oracle chosen by mean over seeds), #38 (family supports), #39 (E15 retrospective),
+#40, #41 (candidate shortcut, 0.005 threshold, Fig. 4 labels), #43, #46, #49, #50 (|ΔAUC| < 0.0001; 0.0023/0.1553;
+signed means), #51 (paired interval: W5 +0.027 [−0.041, +0.095], full flows +0.064 [+0.032, +0.096], so "no better"
+held only at W5), #52, #53, #56, #58 (0.85% / 0.10%), #59, #60, #61, #62, #64 (claim restricted to the short-flow
+subset), #65, #66, #67 (unavailable XDP artefacts listed), #68 (colour bar), #70 (+0.014), #71 (PDF metadata; fonts
+embedded), #72, #73 (Layeghy & Portmann 2023 and Sarhan et al. 2022 verified on dblp and added), #74 (Guida 3–21
+range removed: not verifiable), #76 (ID map E16/E17 ↔ interim E17/E18 and R-run labels; S7 script relabelled).
+
+**Added analyses (no retraining; S11, `revision/e11_recall_change.py`)**, using the R6a (original split) and R6b
+(chronological) per-flow scores of the same five seeds:
+- Seed intervals of the matched-recall change: CIC W5 −14.4 [−18.4, −10.4] pp, full −19.6 [−20.3, −18.8]; IoT W5
+  −11.3 [−29.0, +6.3] (4/5 seeds); CSE and IoT full flows ≈0.
+- Joint capture-day bootstrap (1,000 draws; 992 valid for CIC): IoT W5 [−20.3, +5.3]; CIC intervals uninformative
+  (five days).
+- Common attack mix: CIC recall over the shared families is unchanged (6.6 vs 6.3% at W5), so the CIC collapse follows
+  the change of test mix (port scans disappear); the IoT drop remains under a common mix (39.8 → 27.6%), in DDoS.
+- New Table `tab:chrono` (checklist page 10) with calibrated recall and achieved FPR; the IoT drop is now described as
+  uncertain, and the abstract/conclusion were changed accordingly.
+
+**Not feasible (stated in the paper)**: #11 IoT-23 scenario manifest, #14 identifier-level membership checks, #16
+end-time availability, #22 per-dataset schema tables, #24 parity test counts, #42 E7 removed lists, #57 E14
+retained-row recomputation, #62 score comparison on common targets, #77 float32 tie counts at W=1 (W=1 score files not
+retained), #78 SHAP subgroups (row-level SHAP not retained), and capture-level bootstraps for the three-seed mechanism
+runs. #31 and #35 are partly addressed (paired units and seed counts stated; population differences called observed
+shifts); #44 and #69 partly (natural retest limited to three groups is stated; figure 3 scales unchanged).
+
+check_numbers: 80/80. Paper: 32 pages.

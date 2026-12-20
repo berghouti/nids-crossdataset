@@ -90,21 +90,21 @@ baseline     table dir     metric    aug   base   delta seeds_pos      p  p_holm
  iforest  early_w1 C>S    roc_auc 0.8152 0.8290 -0.0137      4/10 0.0988  1.0000
  iforest  early_w1 C>S rec_calthr 0.1006 0.0042  0.0963     10/10 0.0000  0.0000
  iforest  early_w1 I>C    roc_auc 0.6024 0.7983 -0.1959      0/10 0.0000  0.0000
- iforest  early_w1 I>C rec_calthr 0.1544 0.0000  0.1544     10/10 0.0000  0.0006
+ iforest  early_w1 I>C rec_calthr 0.1544 0.0000  0.1544     10/10 0.0000  0.0007
  iforest  early_w1 I>S    roc_auc 0.9791 0.8290  0.1501     10/10 0.0000  0.0000
- iforest  early_w1 I>S rec_calthr 0.4882 0.0042  0.4840     10/10 0.0000  0.0001
+ iforest  early_w1 I>S rec_calthr 0.4882 0.0042  0.4840     10/10 0.0000  0.0002
  iforest  early_w1 S>C    roc_auc 0.8028 0.7983  0.0045      7/10 0.0264  0.5274
  iforest  early_w1 S>C rec_calthr 0.0684 0.0000  0.0684     10/10 0.0000  0.0000
  iforest  early_w1 S>I    roc_auc 0.7061 0.8294 -0.1233      1/10 0.0274  0.5274
  iforest  early_w1 S>I rec_calthr 0.0515 0.1697 -0.1182      6/10 0.1443  1.0000
  iforest early_w10 C>I    roc_auc 0.9419 0.9572 -0.0153      1/10 0.0043  0.1129
- iforest early_w10 C>I rec_calthr 0.1043 0.5336 -0.4294      1/10 0.0010  0.0300
+ iforest early_w10 C>I rec_calthr 0.1043 0.5336 -0.4294      1/10 0.0010  0.0310
  iforest early_w10 C>S    roc_auc 0.8961 0.9485 -0.0524      0/10 0.0000  0.0008
  iforest early_w10 C>S rec_calthr 0.6338 0.1021  0.5317     10/10 0.0000  0.0000
  iforest early_w10 I>C    roc_auc 0.7941 0.8875 -0.0934      0/10 0.0000  0.0001
  iforest early_w10 I>C rec_calthr 0.3311 0.0000  0.3311     10/10 0.0000  0.0000
  iforest early_w10 I>S    roc_auc 0.9411 0.9485 -0.0074      3/10 0.0407  0.6924
- iforest early_w10 I>S rec_calthr 0.4637 0.1021  0.3616     10/10 0.0000  0.0012
+ iforest early_w10 I>S rec_calthr 0.4637 0.1021  0.3616     10/10 0.0000  0.0013
  iforest early_w10 S>C    roc_auc 0.8540 0.8875 -0.0335      2/10 0.0040  0.1078
  iforest early_w10 S>C rec_calthr 0.1575 0.0000  0.1575     10/10 0.0000  0.0000
  iforest early_w10 S>I    roc_auc 0.9541 0.9572 -0.0030      2/10 0.1696  1.0000
@@ -122,25 +122,25 @@ baseline     table dir     metric    aug   base   delta seeds_pos      p  p_holm
  iforest  early_w5 S>I    roc_auc 0.9503 0.9565 -0.0062      2/10 0.0094  0.2162
  iforest  early_w5 S>I rec_calthr 0.4927 0.5859 -0.0931      5/10 0.4326  1.0000
  iforest     flows C>I    roc_auc 0.5907 0.9614 -0.3707      0/10 0.0000  0.0003
- iforest     flows C>I rec_calthr 0.0387 0.3177 -0.2790      0/10 0.0009  0.0269
+ iforest     flows C>I rec_calthr 0.0387 0.3177 -0.2790      0/10 0.0009  0.0278
  iforest     flows C>S    roc_auc 0.9359 0.9109  0.0250     10/10 0.0000  0.0006
  iforest     flows C>S rec_calthr 0.6658 0.0750  0.5908     10/10 0.0000  0.0000
  iforest     flows I>C    roc_auc 0.8234 0.8810 -0.0576      0/10 0.0000  0.0003
  iforest     flows I>C rec_calthr 0.3314 0.0000  0.3314     10/10 0.0000  0.0000
  iforest     flows I>S    roc_auc 0.9665 0.9109  0.0556     10/10 0.0000  0.0001
  iforest     flows I>S rec_calthr 0.2939 0.0750  0.2189     10/10 0.0000  0.0000
- iforest     flows S>C    roc_auc 0.9101 0.8810  0.0292     10/10 0.0000  0.0012
+ iforest     flows S>C    roc_auc 0.9101 0.8810  0.0292     10/10 0.0000  0.0013
  iforest     flows S>C rec_calthr 0.1944 0.0000  0.1944     10/10 0.0000  0.0000
  iforest     flows S>I    roc_auc 0.9596 0.9614 -0.0018      4/10 0.3126  1.0000
  iforest     flows S>I rec_calthr 0.8122 0.3177  0.4944     10/10 0.0000  0.0003
  robustz  early_w1 C>I    roc_auc 0.7490 0.8596 -0.1105      0/10 0.0000  0.0000
- robustz  early_w1 C>I rec_calthr 0.0286 0.7220 -0.6934      0/10 0.0000  0.0000
+ robustz  early_w1 C>I rec_calthr 0.0286 0.7220 -0.6934      0/10 0.0020  0.0566
  robustz  early_w1 C>S    roc_auc 0.8152 0.7342  0.0810     10/10 0.0000  0.0000
  robustz  early_w1 C>S rec_calthr 0.1006 0.1292 -0.0286      7/10 0.4620  1.0000
  robustz  early_w1 I>C    roc_auc 0.6024 0.7335 -0.1311      0/10 0.0000  0.0000
  robustz  early_w1 I>C rec_calthr 0.1544 0.0022  0.1523     10/10 0.0000  0.0007
  robustz  early_w1 I>S    roc_auc 0.9791 0.7342  0.2449     10/10 0.0000  0.0000
- robustz  early_w1 I>S rec_calthr 0.4882 0.1292  0.3591     10/10 0.0002  0.0055
+ robustz  early_w1 I>S rec_calthr 0.4882 0.1292  0.3591     10/10 0.0002  0.0057
  robustz  early_w1 S>C    roc_auc 0.8028 0.7335  0.0693     10/10 0.0000  0.0000
  robustz  early_w1 S>C rec_calthr 0.0684 0.0022  0.0663     10/10 0.0000  0.0000
  robustz  early_w1 S>I    roc_auc 0.7061 0.8596 -0.1535      0/10 0.0086  0.2073
@@ -152,7 +152,7 @@ baseline     table dir     metric    aug   base   delta seeds_pos      p  p_holm
  robustz early_w10 I>C    roc_auc 0.7941 0.8224 -0.0283      2/10 0.0142  0.2988
  robustz early_w10 I>C rec_calthr 0.3311 0.0000  0.3311     10/10 0.0000  0.0000
  robustz early_w10 I>S    roc_auc 0.9411 0.7425  0.1986     10/10 0.0000  0.0000
- robustz early_w10 I>S rec_calthr 0.4637 0.1016  0.3620     10/10 0.0000  0.0012
+ robustz early_w10 I>S rec_calthr 0.4637 0.1016  0.3620     10/10 0.0000  0.0013
  robustz early_w10 S>C    roc_auc 0.8540 0.8224  0.0316      9/10 0.0057  0.1426
  robustz early_w10 S>C rec_calthr 0.1575 0.0000  0.1575     10/10 0.0000  0.0000
  robustz early_w10 S>I    roc_auc 0.9541 0.9486  0.0055      9/10 0.0026  0.0732

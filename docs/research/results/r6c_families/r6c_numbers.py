@@ -1,4 +1,4 @@
-"""R6c: E15 (train/test on shared attack families only) and E18 (termination-feature ablation), fixed and natural
+"""R6c: E15 (train/test on shared attack families only) and E17 in the paper (termination-feature ablation; labelled E18 in the interim protocol), fixed and natural
 populations, LightGBM, 5 seeds. Run from the repo root:
     .venv/bin/python docs/research/results/r6c_families/r6c_numbers.py > docs/research/results/r6c_families/r6c_numbers.txt
 Paired by seed; tests on the per-seed cross-dataset means (or per-direction values), Holm within each block."""
@@ -50,7 +50,7 @@ for pop in ["fixed", "natural"]:
     print(r.round(4).to_string(index=False))
     cm = (f.roc_auc.groupby(["table", "seed"]).mean() - e1.groupby(["table", "seed"]).mean()).groupby("table")
     print("cross-dataset mean change per table:", {t: round(g.mean(), 4) for t, g in cm})
-    print(f"\n[E18] {pop} population: ablation of termination features (change of cross-dataset mean ROC-AUC)")
+    print(f"\n[E17, interim label E18] {pop} population: ablation of termination features (change of cross-dataset mean ROC-AUC)")
     a = d[d.experiment == "E6_ablation"]
     rows = []
     for (t, fs), g in a.groupby(["table", "features"]):

@@ -1,5 +1,16 @@
 # Changelog (revision 2, second review)
 
+## Revision checklist, 80 items (2026-12-20, no retraining)
+- E12 audit: degenerate (constant per-seed difference) comparisons flagged and tested with the exact sign test in
+  `e12_matched_fpr.py` and `r1a_numbers.py` (4 of 144 and 1 of 192); counts unchanged.
+- New `revision/e11_recall_change.py` (S11): seed and capture-day intervals of the E11 recall change and common-mix
+  family recall, from the R6a/R6b score files; new Table `tab:chrono`.
+- New Table `tab:budgets`; Table 16 with the ≥300-record denominator and achieved FPR; DoS stage counts; dedup key;
+  caps; reopen branch; zero-window TCP condition; seed scope (E3–E5); threshold rule; Extra Trees bootstrap; causal
+  wording removed (source attacks, contamination, weights, SHAP, termination); CIC test-set sizes across label releases;
+  Layeghy & Portmann and Sarhan et al. added; Guida range removed; XDP artefacts listed; ID map; PDF metadata.
+- Figures: colour bar on Fig. 2; Fig. 4 side labels. check_numbers 80/80; paper 32 pages.
+
 ## Fourth review (2026-12-20, text only)
 - Ranking-stability claim limited to CSE and W=5; E vs D wording; S5 arithmetic (−0.053); IPv4-options assumption;
   `win_init_bwd = 0` interpretation; Sec. 4.5 wording; contiguous experiment numbering (E16, E17) and seed counts;
