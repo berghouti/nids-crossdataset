@@ -1,5 +1,37 @@
 # Independent review of the revised manuscript (revision 1, before the pending Kaggle runs)
 
+> **Update (revision 2, after the second and third reviews; R6a–R6d run and reported).** What changed:
+> - *Controls the reviewers asked for are now run.* Matched-FPR comparison (E12, 144 tests); a strictly chronological
+>   target split (E11); training on one population and testing on the other (E14); shared attack families only (E15);
+>   termination-feature ablation (E18); label policies E and F (E17); a paired bootstrap over capture days (E13).
+>   Coverage now includes every attack family.
+> - *Several claims got weaker, and the paper says so.* Low-FPR recall of augmentation is split-sensitive: IoT-23
+>   37.9 → 26.5% with a similar attack mix; CIC 16.2 → 1.7% with a changed mix, a confound these runs cannot resolve.
+>   Only 13 of 54 direction-level ablation effects survive capture-day resampling. The label "interaction" is an
+>   observed pattern, not significant after Holm. Training on the tested population is a default, not a rule.
+> - *Claims that held.* Augmentation gain (16/18 cells exclude zero under capture resampling) and ranking quality
+>   under the chronological split. Attack composition does not explain the gap (E15). Policy E reproduces CNS2022,
+>   and the 40 B extreme changes magnitudes, not directions. Termination counts show no significant dependency.
+> - *Presentation and reproducibility.* Formal definitions, model-configuration table, pipeline figure,
+>   supplementary files S1–S10, public repository with an availability statement, two verified references,
+>   `check_numbers.py` 63/63.
+>
+> Revised self-assessment:
+> - Methodology 14 → 15 (every requested control run, including the chronological split and capture-day resampling).
+> - Literature 6 → 7 (two verified references; still a short related-work section).
+> - Practical impact and reproducibility 8 → 9 (public code and results, cited supplementary files).
+> - Unchanged:
+>   - Originality 14.
+>   - Technical quality 17.
+>   - Results 13: better validated, but the low-FPR deployment claim is now explicitly split-dependent.
+>   - Writing 7: clearer structure, but 28 pages and denser.
+>
+> Total **82/100**: Accept after minor revision, borderline with major because the evidence still rests on three
+> networks. Remaining weaknesses: three networks; the CIC split/composition confound; unaudited IoT-23 labels; CSE
+> rule approximations, now bounded (policy F) but not verified at packet level; length. A fourth independently
+> collected network (UNSW-NB15, check scheduled for 4 January) remains the step most likely to raise the score. This
+> is the same reviewer's estimate, not an independent assessment.
+
 > **Update (revision 1g, after R0, R3, R4 and R5; all planned Kaggle runs done).** Weakness 1 is resolved: every
 > extension listed there has now been run. R3 gives the augmentation budget (LightGBM +0.075 at W=5 with 100 target
 > benign flows; the kernel model needs its augmentation weight capped near 1,000 flows) and shows contamination costs
