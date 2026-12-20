@@ -1,0 +1,17 @@
+{
+ "cic_ids2017": {
+  "train_benign_available": 278267,
+  "n_aug": 10000,
+  "n_cal": 8000
+ },
+ "cse_cic_ids2018": {
+  "train_benign_available": 219965,
+  "n_aug": 10000,
+  "n_cal": 8000
+ },
+ "iot_23": {
+  "train_benign_available": 18597,
+  "n_aug": 10000,
+  "n_cal": 8000
+ }
+}

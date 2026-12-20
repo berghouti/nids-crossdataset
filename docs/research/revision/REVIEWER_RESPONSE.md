@@ -129,11 +129,15 @@ archived results), DONE (new analysis of archived results), R6 (code ready and t
   `scores_analysis.py` implements it (scores sorted once, weighted ROC-AUC in O(n) per draw; verified against scikit-learn).
 - **Temporal overlap of the target adaptation pool and the test set.** Partly valid: the split is temporal per
   (capture, label), so benign adaptation flows can be later than attack test flows. Threats (iii) now restricts the
-  claim. R6b (E11): `scores --chrono` re-splits each target strictly by time per capture across labels and asserts
-  that adaptation flows precede test flows.
-- **Population dependence is shown, not tested.** Valid. R6b (E14): train on the fixed population, test on the
-  natural one, and the reverse (`compare --test-inputs`; in-domain rows only on flows disjoint from the training
-  table).
+  claim. DONE (R6b, E11, W5 and flows, 5 seeds): with a strictly chronological re-split per capture across labels,
+  CSE and IoT-23 results are unchanged (augmentation gain 0.327 vs 0.319 and 0.074 vs 0.071 at W5). On CIC the strict
+  cut leaves almost only the Friday DDoS (59,838 of 60,230 test attacks), so aggregates change, but family-restricted
+  AUCs do not (DDoS 0.918 vs 0.916 at W5, 0.768 vs 0.771 on flows). New paragraph in Sec. calibration; Threats (iii)
+  updated (S8).
+- **Population dependence is shown, not tested.** Valid. DONE (R6b, E14, 5 seeds, identical cross-dataset test
+  flows): training on the population that is not tested changes the cross-dataset mean by -0.092/-0.037/+0.038/-0.173
+  (natural test, W1/W5/W10/flows) and -0.050/-0.025/-0.035/+0.038 (fixed test); 6 of 8 significant after Holm; IoT-23
+  in-domain 0.70 (W1) and 0.69 (flows) for a fixed-trained model on natural flows. New paragraph in Sec. natural (S8).
 - **Attack-composition shift confounds network shift.** Valid. DONE (R6c, E15, 5 seeds, both populations):
   training and testing each pair on benign plus only the shared attack labels does not close the gap (fixed
   population: cross-dataset mean -0.06, -0.005, -0.07, -0.06 at W1/W5/W10/flows; natural +0.02, -0.05, -0.02, +0.07).
@@ -169,10 +173,10 @@ that drives it, timing). Appendix tables no longer float into the references (`\
 
 | Exp. | Decision | Reason / where |
 |---|---|---|
-| E11 chronological split | R6b | tests the temporal-overlap threat |
+| E11 chronological split | DONE (R6b) | family-level results unchanged; S8 |
 | E12 matched FPR | DONE | archived scores suffice (S4) |
 | E13 paired bootstrap | R6a | needs ablated-model scores |
-| E14 cross-population test | R6b | |
+| E14 cross-population test | DONE (R6b) | training population matters; S8 |
 | E15 shared families | DONE (R6c) | gap not closed; S7 |
 | E16 capture-disjoint in-domain | DECLINED | cross-dataset tests are already disjoint in network and capture; in-domain numbers are not a main claim |
 | E17 label union / 40 B extreme | R6d | PC step + Kaggle |

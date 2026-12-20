@@ -1,0 +1,105 @@
+====================================================================================================
+[E11] strictly chronological target split vs the R1a split (LightGBM, 5 seeds, mean over sources)
+                         fpr_calthr        rec_calthr        recall@0.01        roc_auc       
+split                        chrono    r1a     chrono    r1a      chrono    r1a  chrono    r1a
+table    target det                                                                           
+early_w5 C      iforest       0.009  0.011      0.000  0.000       0.000  0.000   0.703  0.863
+                lgbm_aug      0.015  0.016      0.176  0.296       0.017  0.162   0.918  0.909
+                lgbm_src      0.014  0.016      0.000  0.130       0.000  0.060   0.790  0.812
+                robustz       0.009  0.011      0.000  0.000       0.000  0.000   0.637  0.813
+         I      iforest       0.013  0.012      0.554  0.583       0.357  0.539   0.956  0.956
+                lgbm_aug      0.013  0.013      0.584  0.538       0.265  0.379   0.955  0.955
+                lgbm_src      0.010  0.009      0.209  0.212       0.215  0.223   0.881  0.884
+                robustz       0.012  0.011      0.716  0.722       0.716  0.722   0.946  0.947
+         S      iforest       0.009  0.008      0.102  0.104       0.102  0.104   0.904  0.905
+                lgbm_aug      0.010  0.009      0.530  0.526       0.535  0.530   0.945  0.939
+                lgbm_src      0.011  0.010      0.290  0.290       0.288  0.290   0.618  0.619
+                robustz       0.008  0.008      0.102  0.103       0.103  0.103   0.825  0.827
+flows    C      iforest       0.009  0.010      0.000  0.000       0.000  0.000   0.816  0.881
+                lgbm_aug      0.014  0.014      0.003  0.267       0.003  0.199   0.770  0.863
+                lgbm_src      0.012  0.012      0.003  0.127       0.003  0.101   0.786  0.661
+                robustz       0.010  0.012      0.000  0.000       0.000  0.000   0.696  0.830
+         I      iforest       0.007  0.006      0.487  0.273       0.645  0.582   0.960  0.961
+                lgbm_aug      0.012  0.011      0.423  0.418       0.414  0.411   0.759  0.786
+                lgbm_src      0.008  0.011      0.019  0.019       0.024  0.025   0.621  0.626
+                robustz       0.003  0.003      0.001  0.001       0.165  0.165   0.901  0.904
+         S      iforest       0.009  0.009      0.086  0.049       0.097  0.077   0.906  0.916
+                lgbm_aug      0.009  0.010      0.480  0.480       0.487  0.481   0.953  0.952
+                lgbm_src      0.010  0.010      0.417  0.417       0.417  0.417   0.626  0.627
+                robustz       0.009  0.009      0.101  0.102       0.101  0.102   0.726  0.726
+
+Augmentation gain (aug - src ROC-AUC), paired by (source, seed): chrono vs R1a
+   table target  gain_r1a  gain_chrono chrono_pos  p_gain_chrono  chrono_minus_r1a  p_holm
+early_w5      C    0.0974       0.1284      10/10         0.0000            0.0310  0.0000
+early_w5      I    0.0705       0.0742      10/10         0.0000            0.0037  0.0000
+early_w5      S    0.3192       0.3271      10/10         0.0009            0.0079  0.0031
+   flows      C    0.2018      -0.0169       3/10         0.4588           -0.2187  0.4588
+   flows      I    0.1602       0.1385       9/10         0.0008           -0.0217  0.0031
+   flows      S    0.3248       0.3263      10/10         0.0031            0.0015  0.0061
+
+Test composition under the chronological split (the per-capture time cut also cuts across attack schedules):
+target  family    
+C       bruteforce      391
+        ddos          59838
+I       botnet_c2      1606
+        ddos          35779
+        portscan       8715
+S       botnet_c2     33910
+        bruteforce    22370
+        ddos          35815
+        dos            9863
+        web_attack       63
+
+Family-restricted ROC-AUC (family vs benign) on CIC-IDS2017, same family under both splits:
+early_w5  ddos       aug      chrono 0.918  r1a 0.916  diff +0.001
+early_w5  ddos       src      chrono 0.789  r1a 0.786  diff +0.002
+early_w5  ddos       iforest  chrono 0.703  r1a 0.698  diff +0.005
+early_w5  ddos       robustz  chrono 0.637  r1a 0.632  diff +0.005
+early_w5  bruteforce aug      chrono 0.989  r1a 0.989  diff +0.000
+early_w5  bruteforce src      chrono 0.938  r1a 0.938  diff -0.000
+early_w5  bruteforce iforest  chrono 0.730  r1a 0.739  diff -0.009
+early_w5  bruteforce robustz  chrono 0.694  r1a 0.706  diff -0.012
+flows     ddos       aug      chrono 0.768  r1a 0.771  diff -0.002
+flows     ddos       src      chrono 0.786  r1a 0.781  diff +0.005
+flows     ddos       iforest  chrono 0.817  r1a 0.797  diff +0.020
+flows     ddos       robustz  chrono 0.699  r1a 0.694  diff +0.005
+flows     bruteforce aug      chrono 0.935  r1a 0.934  diff +0.001
+flows     bruteforce src      chrono 0.834  r1a 0.836  diff -0.003
+flows     bruteforce iforest  chrono 0.646  r1a 0.647  diff -0.000
+flows     bruteforce robustz  chrono 0.341  r1a 0.317  diff +0.023
+
+Matched 1% FPR under the chronological split: augmented LightGBM vs both target-benign baselines
+early_w5  I>C: aug 0.032  iforest 0.000  robustz 0.000  above both
+early_w5  S>C: aug 0.003  iforest 0.000  robustz 0.000  above both
+early_w5  C>I: aug 0.370  iforest 0.357  robustz 0.716  not above both
+early_w5  S>I: aug 0.160  iforest 0.357  robustz 0.716  not above both
+early_w5  C>S: aug 0.736  iforest 0.102  robustz 0.103  above both
+early_w5  I>S: aug 0.334  iforest 0.102  robustz 0.103  above both
+flows     I>C: aug 0.006  iforest 0.000  robustz 0.000  above both
+flows     S>C: aug 0.000  iforest 0.000  robustz 0.000  above both
+flows     C>I: aug 0.036  iforest 0.645  robustz 0.165  not above both
+flows     S>I: aug 0.791  iforest 0.645  robustz 0.165  above both
+flows     C>S: aug 0.678  iforest 0.097  robustz 0.101  above both
+flows     I>S: aug 0.296  iforest 0.097  robustz 0.101  above both
+
+====================================================================================================
+[E14] training population vs test population (LightGBM, 5 seeds, cross-dataset rows)
+early_w1  test natural: in-domain (other-population training, disjoint flows) C 0.942, S 0.996, I 0.699
+early_w1  test fixed  : in-domain (other-population training, disjoint flows) C 0.920, S 0.992, I 0.864
+early_w5  test natural: in-domain (other-population training, disjoint flows) C 1.000, S 0.995, I 0.987
+early_w5  test fixed  : in-domain (other-population training, disjoint flows) C 0.999, S 1.000, I 0.999
+early_w10 test natural: in-domain (other-population training, disjoint flows) C 0.997, S 1.000, I 1.000
+early_w10 test fixed  : in-domain (other-population training, disjoint flows) C 0.999, S 1.000, I 1.000
+flows     test natural: in-domain (other-population training, disjoint flows) C 1.000, S 0.996, I 0.688
+flows     test fixed  : in-domain (other-population training, disjoint flows) C 0.989, S 1.000, I 0.996
+
+delta = (trained on the other population) - (trained on the test population), same test flows
+    table test_pop  train_same_pop  train_other_pop   delta seeds_pos      p  dirs_up  dirs_down max_dir    max min_dir     min  p_holm
+ early_w1  natural          0.6294           0.5377 -0.0917       0/5 0.0087        2          3     I>S 0.0397     S>C -0.3158  0.0269
+ early_w1    fixed          0.6393           0.5893 -0.0500       0/5 0.0423        1          4     S>I 0.3767     C>I -0.2301  0.0845
+ early_w5  natural          0.6819           0.6444 -0.0375       1/5 0.0989        1          3     I>C 0.2572     S>I -0.3265  0.0989
+ early_w5    fixed          0.7720           0.7472 -0.0248       0/5 0.0021        3          1     S>I 0.0377     I>C -0.2455  0.0119
+early_w10  natural          0.6916           0.7294  0.0378       5/5 0.0020        3          0     C>S 0.1443     I>S -0.0152  0.0119
+early_w10    fixed          0.7500           0.7148 -0.0351       0/5 0.0017        0          3     I>C 0.0181     C>S -0.1372  0.0119
+    flows  natural          0.7016           0.5287 -0.1728       0/5 0.0003        2          4     C>I 0.0663     I>S -0.4578  0.0022
+    flows    fixed          0.6378           0.6757  0.0379       5/5 0.0067        4          2     C>I 0.1480     I>C -0.1475  0.0269

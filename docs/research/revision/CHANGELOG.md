@@ -1,5 +1,11 @@
 # Changelog (revision 2, second review)
 
+## R6b results (2026-12-20)
+- `results/r6b_chrono_pop/` (E14 compare results, E11 analysis CSVs; score parquets not archived) and
+  `r6b_numbers.py`/`.txt`.
+- Paper: E11 paragraph (Sec. calibration), E14 paragraph (Sec. natural), Threats (iii), supplementary S8;
+  check_numbers 56/56.
+
 ## R6c results (2026-12-20)
 - `results/r6c_families/` (fixed and natural compare, natural calibrate) and `r6c_numbers.py`/`.txt`.
 - Paper: E15 paragraph (Sec. thresholds and families), E18 sentences (mechanisms summary), Table coverage with all

@@ -49,8 +49,8 @@ BLOCKED = cannot be run with the available data · INVALIDATED = earlier claim w
 | Coverage table, consistent denominators | CORRECTED (IoT-23 W5 conditional 0.77, was 0.81) | analyses.txt [17] |
 | Coverage of IoT-23 other malware / CSE infiltration | COMPLETED (R6c natural rerun; all families in Table coverage) | analyses.txt [17] |
 | Paired capture bootstrap of contrasts (E13) | PENDING R6a | – |
-| Strictly chronological target split (E11) | PENDING R6b | – |
-| Cross-population test (E14) | PENDING R6b | – |
+| Strictly chronological target split (E11) | COMPLETED (R6b; CSE/IoT unchanged, CIC composition changes, family AUCs unchanged) | r6b_chrono_pop/r6b_numbers.txt |
+| Cross-population test (E14) | COMPLETED (R6b; 6/8 significant, both signs) | r6b_numbers.txt |
 | Shared-family transfer (E15) | COMPLETED (R6c; gap not closed) | r6c_families/r6c_numbers.txt |
 | Termination-feature ablation (E18) | COMPLETED (R6c; max 0.03, none significant) | r6c_numbers.txt |
 | Label union and 40 B extreme (E17) | PENDING R6d (PC step first) | – |

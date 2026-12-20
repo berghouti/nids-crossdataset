@@ -185,6 +185,35 @@ checks += [("E15 fixed W5 shared-only change", "$-0.06$, ${v}$, $-0.07$",
             max(abs(r6cross(p, t, "E6_ablation", f) - r6cross(p, t, "E1_matrix")) for p in r6 for t in TABLES
                 for f in ("-fin", "-rst", "-termination", "-termination_volume")), "{:.2f}")]
 
+# R6b: E14 training population vs test population, E11 chronological split (5 seeds)
+S5 = [1337, 7, 42, 123, 2026]
+
+
+def e1x(path: Path) -> pd.Series:
+    d = pd.read_csv(path)
+    d = d[(d.experiment == "E1_matrix") & (d.features == "all") & (d.model == "lgbm") & d.seed.isin(S5)
+          & (d.train != d.test)]
+    return d.set_index(["train", "test", "seed"]).roc_auc
+
+
+R6B = R / "r6b_chrono_pop"
+e14 = {}
+for t in TABLES:
+    e14[("natural", t)] = ((e1x(R6B / "pop" / "fixed_to_natural" / t / "results.csv")
+                            - e1x(R / "r2_natural_ablation" / f"{t}.csv")).groupby("seed").mean().mean())
+    e14[("fixed", t)] = ((e1x(R6B / "pop" / "natural_to_fixed" / t / "results.csv")
+                          - e1x(R / "fixed5_cns2022" / f"{t}.csv")).groupby("seed").mean().mean())
+checks += [("E14 natural test, four tables", "test sets by {v}",
+            ", ".join(f"${e14[('natural', t)]:+.3f}$" for t in TABLES[:3]) + f" and ${e14[('natural', 'flows')]:+.3f}$",
+            "{}"),
+           ("E14 fixed test, four tables", "on the fixed ones by {v}",
+            ", ".join(f"${e14[('fixed', t)]:+.3f}$" for t in TABLES[:3]) + f" and ${e14[('fixed', 'flows')]:+.3f}$",
+            "{}")]
+chr5 = pd.read_csv(R6B / "chrono" / "early_w5" / "analysis_rows.csv")
+g5 = chr5[chr5.model == "lgbm"].pivot_table(index=["target", "source", "seed"], columns="variant", values="roc_auc")
+checks += [("E11 CSE W5 aug gain chrono", "gain in ROC-AUC is ${v}$",
+            (g5["aug"] - g5["src"]).loc["S"].mean(), "{:.3f}")]
+
 for cid, pattern, val, fmt in checks:
     s = fmt.format(val).replace(",", "{,}")
     needle = pattern.format(v=s)

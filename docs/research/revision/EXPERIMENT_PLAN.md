@@ -12,7 +12,7 @@ Cells are in `KAGGLE_REVISION_NOTEBOOKS.md`. All training runs on Kaggle CPU; no
 | 5 | R3 augmentation budget/contamination/weights (DONE, received 2026-12-19) | 2 | 15 | xfixed5 | `r3_augment.zip` | 6–8 h | Calibration section (budget curve, contamination, kernel-model explanation) | – |
 | 6 | R4 label variants | 2 | 7 | PC: two CSE folders; Kaggle: xfixed5 + xlabelvar | `r4_labelvar.zip` | 1 h PC + 4–6 h | Label section (staged decomposition) | schedule-label run (fixed3_corrected), CNS2022 run (fixed5) |
 | 8 | R6a paired bootstrap (E13) | 2 | review 2 | xfixed5 | `r6a_paired.zip` | 6–9 h | CIs for ablation and representation contrasts | scores code of R1 |
-| 9 | R6b chronological split (E11) + cross-population test (E14) | 1 | review 2 | xfixed5 + xnatural | `r6b_chrono_pop.zip` | 6–9 h | Threats (iii), natural-population section | – |
+| 9 | R6b chronological split (E11) + cross-population test (E14) (DONE, received 2026-12-20) | 1 | review 2 | xfixed5 + xnatural | `r6b_chrono_pop.zip` | 6–9 h | Threats (iii), natural-population section | – |
 | 10 | R6c shared families (E15) + termination ablation (E18) + coverage families (DONE, received 2026-12-20) | 1/2 | review 2 | xfixed5, then xnatural | `r6c_families.zip`, `r6c_natural.zip` | 5–8 h each | Gap section, evasion paragraph, Table coverage | – |
 | 11 | R6d label variants E (both) and F (40 B) (E17) | 2 | review 2 | PC + xfixed5 + xlabelvar2 | `r6d_labelvar.zip` | 1.5 h PC + 3–5 h | Table labelvar | R4 cells |
 

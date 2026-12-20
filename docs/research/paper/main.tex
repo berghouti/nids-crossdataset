@@ -956,6 +956,18 @@ baselines in all 16 direction cells with an enterprise target at $0.5\%$ FPR and
 is above both baselines in at most one of eight cells, and the robust $z$-score detects $72\%$ at every matched FPR from
 $0.1\%$ in the early windows.
 
+\paragraph{The adaptation flows need not precede the test flows; this does not drive the result.} Splits are temporal
+per (capture, label), so a target benign flow used for augmentation or calibration can be later than an attack test
+flow of the same capture. We therefore re-split every target strictly by start time per capture, across labels
+(earliest $70\%$ for adaptation, last $25\%$ for testing), and repeated the score experiment at $W{=}5$ and on full
+flows (E11, large model, five seeds; supplementary file~S8). On \cse{} and \iot, whose test sets keep their attack
+mix, nothing changes: the augmentation gain in ROC-AUC is $0.327$ instead of $0.319$ on \cse{} and $0.074$ instead of
+$0.071$ on \iot{} at $W{=}5$, and recall at the calibrated threshold is $53\%$ for both splits on \cse. On \cic{} the
+strict cut leaves almost only the Friday DDoS ($59{,}838$ of $60{,}230$ test attacks), because each attack ran at a
+fixed time of day, so the aggregate numbers change; restricted to the same family, they do not (DDoS against benign:
+augmented $0.918$ vs.\ $0.916$ at $W{=}5$ and $0.768$ vs.\ $0.771$ on full flows; brute force identical). The
+target-side results are therefore not an artefact of adaptation flows that are later than the test flows.
+
 The early windows not shown in \cref{tab:baselines} behave alike. At $W{=}10$ augmentation detects $24$, $55$ and
 $37\%$ of attacks on \cic, \cse{} and \iot{}, against $0$, $10$ and $53\%$ for the Isolation Forest and $0$, $10$ and
 $72\%$ for the robust $z$-score. At $W{=}1$ the augmented model is weak ($11$, $29$ and $4\%$), and its
@@ -1098,6 +1110,16 @@ all directions with an effect above $0.02$ on either population, the sign agrees
 conclusion of \cref{sec:ablation} is thus confirmed in a stronger form: feature-group effects belong to particular
 network pairs \emph{and} to the evaluated population, and only the os\_fingerprint and timing results hold across
 both populations (supplementary file~S5).
+
+\paragraph{The training population matters too.} To test whether population is only an evaluation choice, we trained
+on one population and tested on the other on identical cross-dataset test flows (E14, large model, five seeds; S8).
+Training on the population that is not tested changes the cross-dataset mean: on the natural
+test sets by $-0.092$, $-0.037$, $+0.038$ and $-0.173$ ($W{=}1$, $5$, $10$, full flows), on the fixed ones by
+$-0.050$, $-0.025$, $-0.035$ and $+0.038$; six of the eight changes are significant after Holm correction, single
+directions move by up to $0.46$, and the sign is not constant. In-domain, a model trained on the fixed population
+reaches only $0.70$ ($W{=}1$) and $0.69$ (full flows) on the \iot{} natural test flows it has not seen, against
+$0.996$ and $1.000$ for a model trained on the natural population. The population therefore shapes what is learned,
+not only what is measured, and a detector should be trained on the population it will classify.
 
 \begin{table}[t]
 \centering\small
@@ -1358,9 +1380,9 @@ all test flows; across labels, $54\%$ of \cic, $80\%$ of \iot{} and $1.9\%$ of \
 first test flow of their capture. Identical feature vectors with the same label and capture occur in both splits for
 $6.7\%$, $1.2\%$ and $15\%$ of training flows at $W{=}5$ ($0.4$--$6.3\%$ on full flows; at $W{=}1$, whose features
 are nearly discrete, $50$--$98\%$). This can inflate in-domain scores. Source-only cross-dataset results are not
-affected, since no capture is shared between datasets; target-side adaptation (E8 and the baselines) is, because its
-benign augmentation and calibration flows come from the training split of the evaluated target captures and, across
-labels, need not precede the test flows. (iv) \emph{Repeated test-set inspection.} The same test sets
+affected, since no capture is shared between datasets; target-side adaptation (E8 and the baselines) uses benign
+flows from the training split of the evaluated target captures, which, across labels, need not precede the test flows,
+but a strictly chronological re-split leaves its family-level results unchanged (E11, \cref{sec:calibration}). (iv) \emph{Repeated test-set inspection.} The same test sets
 were analysed throughout the study (e.g.\ when choosing which mechanisms to analyse), and no untouched hold-out network
 exists; the cross-dataset results are evaluations, not selections, but this remains a limitation. (v)
 \emph{Transductive adaptation.} Importance weighting (E7) uses unlabelled features of the evaluated target flows.
@@ -1426,7 +1448,8 @@ are the public releases cited in \cref{sec:datasets}. Supplementary files cited 
   \item[S4] \path{results/r1a_scores/e12_matched_fpr.txt}: matched-FPR recall;
   \item[S5] \path{results/r2_natural_ablation/r2_numbers.txt}: ablation on the natural populations;
   \item[S6] \path{revision/analyses.txt}: derived analyses, including coverage-adjusted recall;
-  \item[S7] \path{results/r6c_families/r6c_numbers.txt}: shared-family transfer and termination ablation.
+  \item[S7] \path{results/r6c_families/r6c_numbers.txt}: shared-family transfer and termination ablation;
+  \item[S8] \path{results/r6b_chrono_pop/r6b_numbers.txt}: chronological split and cross-population training.
 \end{itemize}
 \texttt{revision/check\_numbers.py} recomputes the numbers quoted in the text from the archived tables.
 
